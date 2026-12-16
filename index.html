@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark"><link rel="icon" href="data:,">
+<title>三千世界鴉殺盡</title>
+<script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box}html{scrollbar-color:#4a5578 #10142a}
+body{margin:0;font-family:"Noto Serif TC","Songti TC","PMingLiU",serif;background:radial-gradient(900px 500px at 85% -5%,#2c3560 0,transparent 60%),linear-gradient(180deg,#0d1126,#171d3d 55%,#10142c);color:#ece7d8;min-height:100vh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,input,select{font:inherit}button{min-height:40px;cursor:pointer}
+.wrap{max-width:1060px;margin:0 auto;padding:14px 14px 60px}
+.hero{position:relative;overflow:hidden;border:1px solid #3d477a;border-radius:20px;padding:26px 22px 20px;background:linear-gradient(160deg,#1b2247,#111633 70%);margin-bottom:14px}
+.moon{position:absolute;right:26px;top:18px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fffbe8,#e8dfae 70%,#cfc084);box-shadow:0 0 42px #e8dfae66}
+.hero h1{margin:0;font-size:clamp(30px,6vw,48px);letter-spacing:.14em;color:#f4edd2}
+.hero.sub{color:#b9c0e2;margin-top:6px;letter-spacing:.3em;font-size:13px}
+.hero p{color:#cdd3ee;max-width:640px;line-height:1.7;margin:12px 0 0}
+.crows{position:absolute;left:0;right:0;bottom:0;height:44px;opacity:.85;pointer-events:none}
+.card{background:#1a2044e8;border:1px solid #39427a;border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:19px;letter-spacing:.1em;color:#f0e7c8}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:720px){.grid2{grid-template-columns:1fr}}
+.fld{display:block;font-size:13px;color:#aeb6dd;margin:10px 0 5px;letter-spacing:.12em}
+.inp{width:100%;padding:11px 12px;border-radius:10px;border:1px solid #47528c;background:#121736;color:#f2eedd;font-size:16px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:56px;padding:9px 6px;border-radius:10px;border:1px solid #47528c;background:#141a3c;color:#cdd3ee}
+.seg button.on{background:#c9a227;border-color:#c9a227;color:#1c1602;font-weight:700}
+.btn{padding:11px 18px;border-radius:12px;border:1px solid #55629e;background:#232b57;color:#f2eedd;font-size:16px}
+.btn.primary{background:linear-gradient(180deg,#d9b23a,#b98f1c);border-color:#e5c65c;color:#211a02;font-weight:800}
+.btn.danger{background:#5a2030;border-color:#8c3a4e}
+.btn.big{width:100%;margin-top:12px;padding:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.err{background:#5a2030;border:1px solid #a04a5e;border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.note{color:#9aa3cc;font-size:13px;line-height:1.65}
+a{color:#e5c65c}
+details.rules summary{cursor:pointer;font-size:17px;color:#f0e7c8;padding:6px 0;min-height:36px}
+details.rules{line-height:1.75;color:#d8dcf2}
+details.rules table{border-collapse:collapse;margin:8px 0}
+details.rules td,details.rules th{border:1px solid #47528c;padding:5px 12px;text-align:center}
+.bar{position:sticky;top:0;z-index:30;background:#121736f2;backdrop-filter:blur(6px);border:1px solid #39427a;border-radius:14px;padding:10px 12px;margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bar.grow{flex:1;min-width:160px}
+.bar.st{font-size:15px;color:#f0e7c8;line-height:1.45}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;border:1px solid #55629e;color:#cdd3ee;margin-left:6px;vertical-align:middle}
+.badge.gold{background:#c9a227;color:#211a02;border-color:#c9a227;font-weight:700}
+.badge.warn{background:#7a2b3a;border-color:#a04a5e;color:#ffd9de}
+.badge.ok{background:#1f4d3a;border-color:#2f7a5c;color:#c9f2dd}
+.timebox{display:flex;gap:8px;align-items:stretch;flex-wrap:wrap}
+.tcell{flex:1;min-width:120px;border:1px solid #39427a;border-radius:12px;padding:10px;text-align:center;background:#141a3c;color:#8f98c4}
+.tcell.on{border-color:#e5c65c;background:#2a2a14;color:#f4edd2;box-shadow:0 0 18px #c9a22744}
+.tcell.tk{font-size:26px;letter-spacing:.2em}
+.tcell.td{font-size:12.5px;line-height:1.55;margin-top:4px}
+.seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.seat{border:1px solid #39427a;border-radius:16px;padding:13px;background:#171e42}
+.seat.turn{border-color:#e5c65c;box-shadow:0 0 16px #c9a22733}
+.seat.out{opacity:.55}
+.seat.nm{font-size:18px;color:#f4edd2}
+.birds{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;min-height:52px}
+.bcard{display:flex;align-items:center;gap:5px;border:1px solid #55629e;border-radius:10px;padding:4px 8px 4px 4px;background:#1e2650;font-size:13px;color:#ece7d8}
+.bcard .bic{width:30px;height:30px;font-size:15px}
+.pending{border:1px solid #e5c65c;background:#2a2a14;border-radius:14px;padding:14px;margin-bottom:12px;line-height:1.65}
+.pending .opts{margin-top:8px}
+.bgrp{display:flex;align-items:center;gap:6px;border:1px solid #39427a;border-radius:12px;padding:5px 9px 5px 5px;background:#121736}
+.bgrp.near{border-color:#d98a2b;background:#33240f}
+.bgrp.over{border-color:#e05252;background:#3a1420}
+.bic{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:800;color:#fff;border:2px solid #ffffff33}
+.bgrp.bn{font-size:13px;color:#cdd3ee}.bgrp.bc{font-size:19px;font-weight:800;color:#f4edd2}
+.bgrp.th{font-size:11px;color:#9aa3cc}
+.hand{display:flex;gap:10px;flex-wrap:wrap}
+.icard{width:148px;min-height:172px;border-radius:14px;border:2px solid #8a6d1f;background:linear-gradient(165deg,#f3e9c8,#e2d09a);color:#2c2308;padding:11px;text-align:left;display:flex;flex-direction:column;gap:6px}
+.icard:hover{border-color:#e5c65c}
+.icard.sel{outline:3px solid #e5c65c;transform:translateY(-4px)}
+.icard.dead{filter:grayscale(.7);opacity:.62}
+.icard.inm{font-size:20px;font-weight:900;letter-spacing:.12em}
+.icard.ik{font-size:12px;color:#7a5c10;letter-spacing:.2em}
+.icard.ief{font-size:13.5px;line-height:1.55;flex:1}
+.icard.iuse{font-size:12px;font-weight:700}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.log{max-height:220px;overflow:auto;font-size:13.5px;line-height:1.7;color:#c3c9e8}
+.log div{border-bottom:1px solid #262e5c;padding:3px 0}
+.modal{position:fixed;inset:0;background:#06081acc;display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
+.modal.box{background:#1a2044;border:1px solid #55629e;border-radius:16px;padding:20px;max-width:420px;width:100%}
+.modal.row{display:flex;gap:10px;margin-top:16px}.modal.row.btn{flex:1}
+.bigwin{text-align:center;padding:26px 16px}
+.bigwin.w{font-size:34px;color:#f4edd2;letter-spacing:.1em}
+.code{font-size:34px;letter-spacing:.35em;color:#e5c65c;font-weight:900;text-align:center;padding:8px}
+.prow{display:flex;align-items:center;gap:8px;padding:9px 4px;border-bottom:1px solid #262e5c}
+.prow.grow{flex:1}
+@media(max-width:560px){.icard{width:calc(50% - 5px);min-height:158px}.hero h1{letter-spacing:.06em}}
+</style></head><body><div class="wrap" id="app"></div>
+<script>
+"use strict";
+var PEER_PREFIX="sanqian-ya-v1-";
+var BIRDS={
+crow:{name:"烏鴉",kanji:"鴉",color:"#23232e"},
+chicken:{name:"公雞",kanji:"鶏",color:"#b3541e"},
+uguisu:{name:"黃鶯",kanji:"鶯",color:"#4d7c2a"},
+bat:{name:"蝙蝠",kanji:"蝠",color:"#5b3a8c"},
+owl:{name:"梟",kanji:"梟",color:"#7a4a21"}};
+var BIRD_KEYS=["crow","chicken","uguisu","bat","owl"];
+/* 啼叫門檻依使用者提供的規則書照片：丑8烏鴉、寅5烏鴉、卯3烏鴉或2公雞、辰3烏鴉/1公雞/1黃鶯 */
+var TIMES=[{k:"丑時",crow:8,chicken:99,uguisu:99},
+{k:"寅時",crow:5,chicken:99,uguisu:99},
+{k:"卯時",crow:3,chicken:2,uguisu:99},
+{k:"辰時",crow:3,chicken:1,uguisu:1}];
+function thr(timeIdx,sp){if(sp==="owl")return 1;if(sp==="bat")return 99;return TIMES[timeIdx][sp];}
+/* 道具效果依 BGG／joli1n76（含卡牌照片）／狐狸姊姊三篇來源修正；張數來源未列，為網頁版假設 */
+var ITEM_DEFS=[
+{id:"pebble",name:"石礫",kind:"killPebble",count:5,eff:"撲殺自己面前最多 3 隻鳥，可含 2 種（卡面照片）"},
+{id:"dart",name:"吹矢",kind:"killOne",count:4,eff:"撲殺任意 1 隻鳥，無視蝙蝠嘲諷"},
+{id:"net",name:"投網",kind:"killSpecies",count:3,eff:"撲殺自己面前選定 1 種鳥的全部"},
+{id:"mistnet",name:"霞網",kind:"killFlip",count:2,eff:"翻鳥牌堆頂 1 張，撲殺自己面前該種鳥全部"},
+{id:"watergun",name:"水鉄砲",kind:"moveBirds",count:3,neg:true,eff:"把自己面前最多 2 隻鳥移到另一位玩家面前"},
+{id:"scarecrow",name:"案山子",kind:"moveCard",count:3,neg:true,eff:"把自己面前 1 張鳥卡移到另一位玩家面前"},
+{id:"whistle",name:"口笛",kind:"whistle",count:3,neg:true,eff:"從鳥牌堆翻 2 張鳥卡放到另一位玩家面前（翻到鐘推進時辰）"},
+{id:"scissors",name:"剪刀",kind:"steal",count:3,neg:true,eff:"隨機偷另一位玩家 1 張三味線手牌"},
+{id:"roomswap",name:"部屋替",kind:"swapAll",count:2,neg:true,eff:"與另一位玩家交換面前全部的鳥（換房間）"},
+{id:"swapsp",name:"撥",kind:"swapSpecies",count:3,neg:true,eff:"與另一位玩家互換同 1 種鳥的全部"},
+{id:"mirror",name:"鏡",kind:"mirror",count:2,eff:"複製棄牌堆頂道具的效果；被負面道具指定時也可反應反彈"},
+{id:"sing",name:"唱歌",kind:"draw",count:3,eff:"抽 2 張三味線"},
+{id:"nightingale",name:"夜鶯",kind:"reshuffle",count:1,eff:"場上所有鳥收回重洗，每人重發與原來相同張數的鳥卡"},
+{id:"sliding",name:"拉門",kind:"reaction",count:3,eff:"反應牌：取消別人對你使用的負面道具（自己回合不能主動打出）"}];
+var ITEM_BY_ID={};ITEM_DEFS.forEach(function(d){ITEM_BY_ID[d.id]=d;});
+/* 鳥卡組成來源未列張數，為網頁版假設：烏鴉卡 12 張（1隻×5、2隻×4、3隻×3），其餘每張 1 隻，鐘 2 張 */
+var BIRD_COUNTS={chicken:6,uguisu:5,bat:6,owl:4};
+var CROW_CARDS=[[1,5],[2,4],[3,3]];
+var BOT_NAMES=["歌姬","詩人","三味線師","夜更鳥","月見客"];
+var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
+function diffOf(d){return DIFFS.some(function(x){return x[0]===d;})?d:"medium";}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
+view:null,error:"",joining:false,solo:false,confirm:null,
+home:{name:"",code:"",total:4,bots:3,difficulty:"medium"},
+ui:{selCard:null}};
+var host=null,botTimer=null,countdownTimer=null,botToken=0;
+function log(G,m){G.log.unshift(m);if(G.log.length>140)G.log.length=140;}
+function playerById(G,id){for(var i=0;i<G.players.length;i++)if(G.players[i].seatId===id)return G.players[i];return null;}
+function humans(G){return G.players.filter(function(p){return!p.isBot;});}
+function humanSlots(G){return G.settings.total-G.settings.bots;}
+function alive(G){return G.players.filter(function(p){return p.alive;});}
+function botLike(p){return p&&(p.isBot||!p.connected);}
+/* 鳥以卡存在 p.birds：{sp:種類,n:隻數}，烏鴉卡可有 1–3 隻，其餘每張 1 隻；判定以隻數加總 */
+function countBirds(p,sp){return p.birds.reduce(function(s,b){return s+(b.sp===sp?b.n:0);},0);}
+function totalBirds(p){return p.birds.reduce(function(s,b){return s+b.n;},0);}
+function birdLabel(b){return BIRDS[b.sp].name+(b.n>1?"×"+b.n:"");}
+function targetHandCount(p){return p.hand?p.hand.length:(p.handCount||0);}
+function removeBirds(p,sp,n){var removed=0;
+ for(var i=0;i<p.birds.length&&removed<n;i++){var b=p.birds[i];if(b.sp!==sp)continue;
+  var take=Math.min(b.n,n-removed);b.n-=take;removed+=take;}
+ p.birds=p.birds.filter(function(b){return b.n>0;});
+ return removed;}
+function extractBirdCards(p,sp){var out=[];
+ p.birds=p.birds.filter(function(b){if(b.sp===sp){out.push(b);return false;}return true;});
+ return out;}
+function removeHandCard(p,id){var i=p.hand.indexOf(id);if(i<0)return false;p.hand.splice(i,1);return true;}
+function dangerReasons(G,p){var r=[];BIRD_KEYS.forEach(function(sp){
+var c=countBirds(p,sp),t=thr(G.timeIdx,sp);
+if(c>=t)r.push(BIRDS[sp].name+" "+c+" 隻（門檻 "+t+"）");});return r;}
+function dangerScore(G,p){var s=0;BIRD_KEYS.forEach(function(sp){
+var c=countBirds(p,sp),t=thr(G.timeIdx,sp);if(!c)return;
+if(t>=99)s+=c*0.02;else if(c>=t)s+=100+(c-t)*5;else s+=Math.pow(c/t,2)*10;});return s;}
+
+/* ---------- 房間 / 連線 ---------- */
+function newHostState(settings){return{phase:"lobby",step:"settings",settings:settings,players:[],
+timeIdx:0,turnIdx:0,stage:"draw",birdDeck:[],itemDeck:[],birdDiscard:[],itemDiscard:[],
+winner:null,winText:"",countdown:null,turnNum:0,turnPlays:0,pending:null,log:[]};}
+function makePlayer(seatId,name,isBot){return{seatId:seatId,name:name,isBot:!!isBot,
+connected:!isBot,ready:!!isBot,alive:true,birds:[],hand:[]};}
+function normalizeSettings(G,s){
+s.total=clamp(Math.round(s.total)||4,2,4);
+s.botDifficulty=diffOf(s.botDifficulty);
+var maxBots=s.total-1;
+if(G)maxBots=Math.min(maxBots,s.total-humans(G).length);
+s.bots=clamp(Math.round(s.bots)||0,0,Math.max(0,maxBots));
+if(G&&humans(G).length>s.total-s.bots)s.bots=Math.max(0,s.total-humans(G).length);
+return s;}
+function hostCreateRoom(name,settings,solo){
+client.mode="host";client.myName=name;client.error="";client.solo=!!solo;client.ui.selCard=null;
+host=newHostState(normalizeSettings(null,settings));
+host.players.push(makePlayer("s1",name,false));
+client.mySeatId="s1";log(host,name+" 建立了房間。");
+if(solo){client.code="單人";startGame();}
+else{client.code="----";client.view=viewFor(client.mySeatId);tryOpenPeer(0);render();}}
+function tryOpenPeer(attempt){
+if(typeof Peer==="undefined"){client.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
+var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789",code="";
+for(var i=0;i<4;i++)code+=chars[Math.floor(Math.random()*chars.length)];
+client.code=code;
+var peer=new Peer(PEER_PREFIX+code.toLowerCase());client.peer=peer;
+peer.on("open",function(){render();});
+peer.on("connection",function(conn){hostOnConnection(conn);});
+peer.on("disconnected",function(){try{peer.reconnect();}catch(e){}});
+peer.on("error",function(err){
+if(err&&err.type==="unavailable-id"&&attempt<6){try{peer.destroy();}catch(e){}tryOpenPeer(attempt+1);}
+else if(client.mode==="host"){client.error="房間連線發生問題（"+(err&&err.type||"未知")+"），請重新整理後再試。";render();}});}
+function hostOnConnection(conn){
+conn.on("data",function(data){if(!data||!host)return;
+if(data.t==="join")hostHandleJoin(conn,data);
+else if(data.t==="act"&&conn._seatId)hostHandleAction(conn._seatId,data.action||{});});
+conn.on("close",function(){if(conn._seatId)hostHandleDisconnect(conn._seatId,conn);});
+conn.on("error",function(){if(conn._seatId)hostHandleDisconnect(conn._seatId,conn);});}
+function hostHandleJoin(conn,data){
+var G=host,name=String(data.name||"").trim().slice(0,12)||"玩家",existing=null;
+G.players.forEach(function(p){if(!p.isBot&&!p.connected&&p.name===name)existing=p;});
+if(existing){existing.connected=true;conn._seatId=existing.seatId;client.conns[existing.seatId]=conn;
+log(G,name+" 重新連線，回到座位。");
+if(G.phase==="lobby")resetReady(G);
+broadcast();scheduleBots();return;}
+if(G.phase!=="lobby"){conn.send({t:"reject",msg:"對局已經開始，無法加入。請等下一場或請房主中止對局。"});return;}
+if(humans(G).length>=humanSlots(G)){conn.send({t:"reject",msg:"房間真人座位已滿（房主設定 "+humanSlots(G)+" 位真人）。"});return;}
+var seatId="s"+(G.players.length+1)+"-"+Math.floor(Math.random()*9999);
+var p=makePlayer(seatId,name,false);G.players.push(p);
+conn._seatId=seatId;client.conns[seatId]=conn;
+log(G,name+" 加入了房間。");resetReady(G);broadcast();}
+function hostHandleDisconnect(seatId,conn){
+if(!host)return;var p=playerById(host,seatId);if(!p)return;
+if(conn&&client.conns[seatId]&&client.conns[seatId]!==conn)return;
+delete client.conns[seatId];
+if(!p.connected)return;
+p.connected=false;
+if(host.phase==="lobby"){
+host.players=host.players.filter(function(x){return x.seatId!==seatId;});
+log(host,p.name+" 離開了房間。");resetReady(host);
+}else log(host,p.name+" 斷線，由機器人暫時託管（用同名與房間碼重連可回到座位）。");
+if(host.pending&&host.pending.targetId===seatId)autoReactPending();
+broadcast();scheduleBots();}
+function viewFor(seatId){
+var G=host,me=playerById(G,seatId);
+return{phase:G.phase,step:G.step,settings:G.settings,timeIdx:G.timeIdx,stage:G.stage,
+turnSeatId:(G.phase==="play"&&G.players[G.turnIdx])?G.players[G.turnIdx].seatId:null,
+turnNum:G.turnNum,birdDeckCount:G.birdDeck.length,itemDeckCount:G.itemDeck.length,
+winner:G.winner,winText:G.winText,countdown:G.countdown,log:G.log,mySeatId:seatId,
+itemDiscardTop:G.itemDiscard.length?G.itemDiscard[G.itemDiscard.length-1]:null,
+pending:G.pending?{attackerId:G.pending.attackerId,targetId:G.pending.targetId,
+defName:G.pending.defName,label:G.pending.label,left:G.pending.left}:null,
+players:G.players.map(function(p){return{seatId:p.seatId,name:p.name,isBot:p.isBot,
+connected:p.connected,ready:p.ready,alive:p.alive,birds:p.birds.slice(),handCount:p.hand.length};}),
+myHand:me?me.hand.slice():[]};}
+function broadcast(){if(!host)return;
+client.view=viewFor(client.mySeatId);
+Object.keys(client.conns).forEach(function(seatId){
+try{client.conns[seatId].send({t:"state",view:viewFor(seatId)});}catch(e){}});
+render();}
+function cancelCountdown(){if(countdownTimer){clearInterval(countdownTimer);countdownTimer=null;}
+if(host)host.countdown=null;}
+function resetReady(G){G.players.forEach(function(p){if(!p.isBot)p.ready=false;});cancelCountdown();}
+function maybeCountdown(){
+var G=host;if(!G||G.phase!=="lobby"||G.step!=="ready")return;
+var hs=humans(G);
+var ok=hs.length>=humanSlots(G)&&hs.every(function(p){return p.ready&&p.connected;});
+if(ok&&!countdownTimer){
+G.countdown=3;broadcast();
+countdownTimer=setInterval(function(){
+if(!host||host.phase!=="lobby"){cancelCountdown();return;}
+host.countdown--;
+if(host.countdown<=0){cancelCountdown();startGame();}
+else broadcast();},1000);}
+else if(!ok&&countdownTimer){cancelCountdown();broadcast();}}
+
+/* ---------- 遊戲流程 ---------- */
+function buildBirdDeckNoBell(){var d=[];
+CROW_CARDS.forEach(function(pair){for(var i=0;i<pair[1];i++)d.push({sp:"crow",n:pair[0]});});
+Object.keys(BIRD_COUNTS).forEach(function(sp){
+for(var i=0;i<BIRD_COUNTS[sp];i++)d.push({sp:sp,n:1});});
+return shuffle(d);}
+function buildItemDeck(){var d=[];ITEM_DEFS.forEach(function(def){
+for(var i=0;i<def.count;i++)d.push(def.id);});return shuffle(d);}
+function startGame(){
+var G=host;cancelCountdown();clearPending();botToken++;
+G.players=G.players.filter(function(p){return!p.isBot;});
+var used={};G.players.forEach(function(p){used[p.name]=true;});
+var names=BOT_NAMES.filter(function(n){return!used[n];});
+for(var i=0;i<G.settings.bots;i++)
+G.players.push(makePlayer("bot"+(i+1),names[i%BOT_NAMES.length]||("機器人"+(i+1)),true));
+shuffle(G.players);
+G.phase="play";G.timeIdx=0;G.turnNum=0;G.winner=null;G.winText="";
+G.itemDeck=buildItemDeck();G.itemDiscard=[];G.birdDiscard=[];
+var birds=buildBirdDeckNoBell();
+G.players.forEach(function(p){p.alive=true;p.birds=[];p.hand=[];
+p.hand.push(G.itemDeck.pop(),G.itemDeck.pop());
+for(var k=0;k<3;k++)p.birds.push(birds.pop());});
+/* 剩下的鳥分成兩疊，各洗入一張鐘，再疊起來 */
+var half=Math.floor(birds.length/2);
+var pileA=shuffle(birds.slice(0,half).concat(["bell"]));
+var pileB=shuffle(birds.slice(half).concat(["bell"]));
+G.birdDeck=pileB.concat(pileA); /* pop() 先抽 pileA */
+G.turnIdx=Math.floor(Math.random()*G.players.length);
+G.stage="draw";
+log(G,"對局開始！"+G.players.length+" 人，丑時，每人 2 張三味線、面前翻 3 張鳥卡。先手："+G.players[G.turnIdx].name+"。");
+broadcast();scheduleBots();}
+function drawItems(G,p,n){var got=[];
+for(var i=0;i<n;i++){
+if(!G.itemDeck.length){if(!G.itemDiscard.length)break;
+G.itemDeck=shuffle(G.itemDiscard);G.itemDiscard=[];log(G,"三味線牌堆抽完，棄牌堆洗回。");}
+var c=G.itemDeck.pop();p.hand.push(c);got.push(c);}
+return got;}
+function flipBirdCard(G){var bells=0,guard=0;
+while(guard++<200){
+if(!G.birdDeck.length){if(!G.birdDiscard.length)return{card:null,bells:bells};
+G.birdDeck=shuffle(G.birdDiscard);G.birdDiscard=[];log(G,"鳥牌堆抽完，棄牌堆洗回。");}
+var b=G.birdDeck.pop();
+if(b==="bell"){bells++;G.birdDiscard.push("bell");
+if(G.timeIdx<3){G.timeIdx++;log(G,"🔔 鐘聲響起！時辰前進到"+TIMES[G.timeIdx].k+"，鳥的啼叫門檻降低了。");}
+else log(G,"🔔 鐘聲響起，但已是辰時，時辰不再前進。");
+}else return{card:b,bells:bells};}
+return{card:null,bells:bells};}
+function drawBirds(G,p,n){var got=[],bells=0;
+for(var i=0;i<n;i++){var r=flipBirdCard(G);bells+=r.bells;
+if(!r.card)break;p.birds.push(r.card);got.push(r.card);}
+return{got:got,bells:bells};}
+function doDrawPhase(G,p){
+G.turnNum++;G.turnPlays=0;
+var items=drawItems(G,p,2);
+var res=drawBirds(G,p,3);
+log(G,p.name+" 的回合：抽 2 張三味線，翻到 "+res.got.map(birdLabel).join("、")+(res.bells?"（鐘 ×"+res.bells+"）":"")+"。");
+G.stage="play";}
+function comboOptions(p,speciesList,maxTotal){
+/* 產生總數剛好 min(maxTotal,可用總數) 的 1–2 種組合（殺／移少於上限沒有好處，藉此縮減選項） */
+var avail=speciesList.map(function(sp){return{sp:sp,c:countBirds(p,sp)};})
+.filter(function(x){return x.c>0;});
+var total=avail.reduce(function(s,x){return s+x.c;},0);
+var want=Math.min(maxTotal,total),out=[];
+if(!want)return out;
+avail.forEach(function(x){if(x.c>=want)out.push([{sp:x.sp,n:want}]);});
+for(var i=0;i<avail.length;i++)for(var j=i+1;j<avail.length;j++)
+for(var a=1;a<want;a++){var b=want-a;
+if(a<=avail[i].c&&b<=avail[j].c)out.push([{sp:avail[i].sp,n:a},{sp:avail[j].sp,n:b}]);}
+return out;}
+function genOptions(G,p,def,cardIdx,copyId){
+var others=alive(G).filter(function(x){return x.seatId!==p.seatId;});
+var out=[],bats=countBirds(p,"bat");
+function mk(extra,label){var o={cardIdx:cardIdx,species:null,species2:null,n:0,n2:0,
+birdN:0,targetId:null,copyId:copyId||null,label:label};
+Object.keys(extra).forEach(function(k){o[k]=extra[k];});out.push(o);}
+var prefix=copyId?"鏡複製：":"";
+if(def.kind==="killPebble"){
+/* 蝙蝠嘲諷：面前有蝙蝠時撲殺只能先殺蝙蝠 */
+comboOptions(p,bats>0?["bat"]:BIRD_KEYS,3).forEach(function(combo){
+var label=prefix+"撲殺 "+combo.map(function(c){return BIRDS[c.sp].name+"×"+c.n;}).join("＋");
+mk({species:combo[0].sp,n:combo[0].n,
+species2:combo[1]?combo[1].sp:null,n2:combo[1]?combo[1].n:0},label);});}
+else if(def.kind==="killOne"){BIRD_KEYS.forEach(function(sp){
+if(countBirds(p,sp)>0)mk({species:sp,n:1},prefix+"撲殺 "+BIRDS[sp].name+"×1（無視蝙蝠嘲諷）");});}
+else if(def.kind==="killSpecies"){
+(bats>0?["bat"]:BIRD_KEYS).forEach(function(sp){var c=countBirds(p,sp);
+if(c>0)mk({species:sp,n:c},prefix+"撲殺 "+BIRDS[sp].name+" 全部×"+c);});}
+else if(def.kind==="killFlip"){
+mk({},prefix+"翻鳥堆頂 1 張，撲殺自己面前該種全部"+(bats>0?"（有蝙蝠時翻到非蝙蝠會被嘲諷擋下）":""));}
+else if(def.kind==="moveBirds"){
+comboOptions(p,BIRD_KEYS,2).forEach(function(combo){
+others.forEach(function(t){
+mk({species:combo[0].sp,n:combo[0].n,
+species2:combo[1]?combo[1].sp:null,n2:combo[1]?combo[1].n:0,targetId:t.seatId},
+prefix+"把 "+combo.map(function(c){return BIRDS[c.sp].name+"×"+c.n;}).join("＋")+" 移給 "+t.name);});});}
+else if(def.kind==="moveCard"){
+var seen={};
+p.birds.forEach(function(b){var key=b.sp+"-"+b.n;if(seen[key])return;seen[key]=true;
+others.forEach(function(t){
+mk({species:b.sp,birdN:b.n,targetId:t.seatId},
+prefix+"把鳥卡 "+birdLabel(b)+" 移給 "+t.name);});});}
+else if(def.kind==="whistle"){others.forEach(function(t){
+mk({targetId:t.seatId},prefix+"翻 2 張鳥卡放到 "+t.name+" 面前");});}
+else if(def.kind==="steal"){others.forEach(function(t){
+if(targetHandCount(t)>0)mk({targetId:t.seatId},prefix+"隨機偷 "+t.name+" 1 張手牌");});}
+else if(def.kind==="swapAll"){others.forEach(function(t){
+mk({targetId:t.seatId},prefix+"與 "+t.name+" 交換面前全部的鳥（我 "+totalBirds(p)+" 隻 ⇄ 他 "+totalBirds(t)+" 隻）");});}
+else if(def.kind==="swapSpecies"){BIRD_KEYS.forEach(function(sp){
+others.forEach(function(t){
+if(countBirds(p,sp)!==countBirds(t,sp)&&(countBirds(p,sp)+countBirds(t,sp))>0)
+mk({species:sp,targetId:t.seatId},
+prefix+"與 "+t.name+" 互換"+BIRDS[sp].name+"全部（我 "+countBirds(p,sp)+" ⇄ 他 "+countBirds(t,sp)+"）");});});}
+else if(def.kind==="draw"){mk({},prefix+"抽 2 張三味線");}
+else if(def.kind==="reshuffle"){mk({},prefix+"場上所有鳥收回重洗重發（每人相同張數）");}
+/* reaction（拉門）與 mirror 本身不在此產生主動選項 */
+return out;}
+function legalPlays(G,p,cardIdx){
+var def=ITEM_BY_ID[p.hand[cardIdx]];if(!def||!p.alive)return[];
+if(def.kind==="reaction")return[];
+if(def.kind==="mirror"){
+var top=G.itemDiscard&&G.itemDiscard.length?G.itemDiscard[G.itemDiscard.length-1]:null;
+if(!top||top==="mirror"||top==="sliding")return[];
+return genOptions(G,p,ITEM_BY_ID[top],cardIdx,top);}
+return genOptions(G,p,def,cardIdx,null);}
+function samePlay(a,b){return a.species===(b.species||null)&&a.species2===(b.species2||null)&&
+(a.n||0)===(b.n||0)&&(a.n2||0)===(b.n2||0)&&(a.birdN||0)===(b.birdN||0)&&
+a.targetId===(b.targetId||null)&&a.copyId===(b.copyId||null);}
+function killBirds(G,p,sp,n){var removed=removeBirds(p,sp,n);
+if(removed>0)G.birdDiscard.push({sp:sp,n:removed});return removed;}
+function executeEffect(G,p,def,play){
+var t=play.targetId?playerById(G,play.targetId):null;
+var head=p.name+" 打出";
+if(def.kind==="killPebble"){
+var k1=killBirds(G,p,play.species,play.n);
+var k2=play.species2?killBirds(G,p,play.species2,play.n2):0;
+log(G,head+"，撲殺 "+BIRDS[play.species].name+"×"+k1+
+(play.species2?"＋"+BIRDS[play.species2].name+"×"+k2:"")+"。");}
+else if(def.kind==="killOne"){killBirds(G,p,play.species,1);
+log(G,head+"，撲殺 "+BIRDS[play.species].name+"×1。");}
+else if(def.kind==="killSpecies"){
+var cards=extractBirdCards(p,play.species);
+var total=cards.reduce(function(s,b){return s+b.n;},0);
+G.birdDiscard=G.birdDiscard.concat(cards);
+log(G,head+"，撲殺 "+BIRDS[play.species].name+" 全部×"+total+"。");}
+else if(def.kind==="killFlip"){
+var r=flipBirdCard(G);
+if(!r.card){log(G,head+"，鳥牌堆已空，沒有翻到鳥。");}
+else{G.birdDiscard.push(r.card);
+if(countBirds(p,"bat")>0&&r.card.sp!=="bat")
+log(G,head+"，翻到 "+birdLabel(r.card)+"，但蝙蝠嘲諷擋下了撲殺。");
+else{var cs=extractBirdCards(p,r.card.sp);
+var tot=cs.reduce(function(s,b){return s+b.n;},0);
+G.birdDiscard=G.birdDiscard.concat(cs);
+log(G,head+"，翻到 "+birdLabel(r.card)+"，撲殺自己面前"+BIRDS[r.card.sp].name+" 全部×"+tot+"。");}}}
+else if(def.kind==="moveBirds"&&t){
+var m1=removeBirds(p,play.species,play.n);
+if(m1>0)t.birds.push({sp:play.species,n:m1});
+var m2=0;
+if(play.species2){m2=removeBirds(p,play.species2,play.n2);
+if(m2>0)t.birds.push({sp:play.species2,n:m2});}
+log(G,head+"，把 "+BIRDS[play.species].name+"×"+m1+
+(play.species2?"＋"+BIRDS[play.species2].name+"×"+m2:"")+" 移到 "+t.name+" 面前。");}
+else if(def.kind==="moveCard"&&t){
+var idx=-1;
+for(var i=0;i<p.birds.length;i++)
+if(p.birds[i].sp===play.species&&p.birds[i].n===play.birdN){idx=i;break;}
+if(idx>=0){var card=p.birds.splice(idx,1)[0];t.birds.push(card);
+log(G,head+"，把鳥卡 "+birdLabel(card)+" 移到 "+t.name+" 面前。");}}
+else if(def.kind==="whistle"&&t){
+var res=drawBirds(G,t,2);
+log(G,head+"，翻 2 張鳥卡放到 "+t.name+" 面前："+
+res.got.map(birdLabel).join("、")+(res.bells?"（鐘 ×"+res.bells+"）":"")+"。");}
+else if(def.kind==="steal"&&t){
+if(t.hand.length){var si=Math.floor(Math.random()*t.hand.length);
+p.hand.push(t.hand.splice(si,1)[0]);
+log(G,head+"，隨機偷了 "+t.name+" 1 張手牌。");}
+else log(G,head+"，但 "+t.name+" 沒有手牌可偷。");}
+else if(def.kind==="swapAll"&&t){var tmp=p.birds;p.birds=t.birds;t.birds=tmp;
+log(G,head+"，與 "+t.name+" 交換面前全部的鳥。");}
+else if(def.kind==="swapSpecies"&&t){
+var mine=extractBirdCards(p,play.species),theirs=extractBirdCards(t,play.species);
+p.birds=p.birds.concat(theirs);t.birds=t.birds.concat(mine);
+log(G,head+"，與 "+t.name+" 互換"+BIRDS[play.species].name+"全部。");}
+else if(def.kind==="draw"){drawItems(G,p,2);
+log(G,head+"，抽 2 張三味線。");}
+else if(def.kind==="reshuffle"){
+var ps=alive(G),counts=ps.map(function(x){return x.birds.length;});
+var pool=[];ps.forEach(function(x){pool=pool.concat(x.birds);x.birds=[];});
+shuffle(pool);var at=0;
+ps.forEach(function(x,i){x.birds=pool.slice(at,at+counts[i]);at+=counts[i];});
+log(G,head+"，場上所有鳥收回重洗，每人重發相同張數鳥卡。");}}
+function executeBounce(G,attacker,target,def,play){
+/* 鏡反彈（簡化假設）：效果方向反轉，能反轉多少算多少；對稱交換被反彈則取消 */
+var head=target.name+" 用反彈";
+if(def.kind==="moveBirds"){
+var want=play.n+(play.n2||0),moved=[],got=0;
+[[play.species,play.n],[play.species2,play.n2||0]].forEach(function(pair){
+if(!pair[0]||!pair[1])return;
+var m=removeBirds(target,pair[0],pair[1]);
+if(m>0){attacker.birds.push({sp:pair[0],n:m});moved.push(BIRDS[pair[0]].name+"×"+m);got+=m;}});
+/* 目標沒有同種鳥時，改移其他鳥補足隻數（危險的先移） */
+["owl","crow","chicken","uguisu","bat"].forEach(function(sp){
+if(got>=want)return;
+var m=removeBirds(target,sp,want-got);
+if(m>0){attacker.birds.push({sp:sp,n:m});moved.push(BIRDS[sp].name+"×"+m);got+=m;}});
+log(G,head+"，反而把 "+target.name+" 的 "+(moved.join("＋")||"（無鳥可移）")+
+" 移到 "+attacker.name+" 面前。");}
+else if(def.kind==="moveCard"){
+var card=null,idx=-1;
+for(var i=0;i<target.birds.length;i++)
+if(target.birds[i].sp===play.species){idx=i;break;}
+if(idx<0&&target.birds.length)idx=0;
+if(idx>=0){card=target.birds.splice(idx,1)[0];attacker.birds.push(card);
+log(G,head+"，反而把 "+target.name+" 的鳥卡 "+birdLabel(card)+" 移到 "+attacker.name+" 面前。");}
+else log(G,head+"，"+target.name+" 面前沒有鳥卡，效果取消。");}
+else if(def.kind==="whistle"){
+var res=drawBirds(G,attacker,2);
+log(G,head+"，反而翻 2 張鳥卡放到 "+attacker.name+" 面前："+
+res.got.map(birdLabel).join("、")+(res.bells?"（鐘 ×"+res.bells+"）":"")+"。");}
+else if(def.kind==="steal"){
+if(attacker.hand.length){var si=Math.floor(Math.random()*attacker.hand.length);
+target.hand.push(attacker.hand.splice(si,1)[0]);
+log(G,head+"，反而隨機偷了 "+attacker.name+" 1 張手牌。");}
+else log(G,head+"，"+attacker.name+" 沒有手牌，效果取消。");}
+else log(G,head+"，交換效果被反彈取消。");}
+var pendingTimer=null;
+function clearPending(){if(pendingTimer){clearInterval(pendingTimer);pendingTimer=null;}
+if(host)host.pending=null;}
+function botReactChoice(G,target,def){
+var diff=G.settings.botDifficulty;
+var prob={easy:0.25,medium:0.55,hard:0.8,expert:0.95}[diff]||0.55;
+if(dangerReasons(G,target).length)prob=Math.min(1,prob+0.2);
+if(Math.random()>prob)return "none";
+var hasSliding=target.hand.indexOf("sliding")>=0;
+var hasMirror=target.hand.indexOf("mirror")>=0;
+var bounceGood=["moveBirds","moveCard","whistle","steal"].indexOf(def.kind)>=0;
+if(bounceGood&&hasMirror)return "mirror";
+if(hasSliding)return "sliding";
+if(hasMirror)return "mirror";
+return "none";}
+function resolvePending(choice){
+var G=host;if(!G||!G.pending)return;
+var pend=G.pending;clearPending();
+var attacker=playerById(G,pend.attackerId),target=playerById(G,pend.targetId);
+var def=ITEM_BY_ID[pend.defId];
+if(attacker&&target&&def){
+if(choice==="sliding"&&removeHandCard(target,"sliding")){
+G.itemDiscard.push("sliding");
+log(G,target.name+" 拉上，取消了。");}
+else if(choice==="mirror"&&removeHandCard(target,"mirror")){
+G.itemDiscard.push("mirror");
+executeBounce(G,attacker,target,def,pend.play);}
+else executeEffect(G,attacker,def,pend.play);}
+broadcast();scheduleBots();}
+function autoReactPending(){
+var G=host;if(!G||!G.pending)return;
+var target=playerById(G,G.pending.targetId);
+var def=ITEM_BY_ID[G.pending.defId];
+resolvePending(target&&def?botReactChoice(G,target,def):"none");}
+function applyPlay(G,p,play){
+var def=ITEM_BY_ID[p.hand[play.cardIdx]];if(!def)return false;
+var legal=legalPlays(G,p,play.cardIdx).filter(function(x){return samePlay(x,play);})[0];
+if(!legal)return false;
+p.hand.splice(play.cardIdx,1);G.itemDiscard.push(def.id);
+G.turnPlays=(G.turnPlays||0)+1;
+var effDef=play.copyId?ITEM_BY_ID[play.copyId]:def;
+var t=play.targetId?playerById(G,play.targetId):null;
+if(effDef.neg&&t&&t.alive&&
+(t.hand.indexOf("sliding")>=0||t.hand.indexOf("mirror")>=0)){
+if(botLike(t)){
+var choice=botReactChoice(G,t,effDef);
+if(choice==="sliding"&&removeHandCard(t,"sliding")){
+G.itemDiscard.push("sliding");
+log(G,p.name+" 對 "+t.name+" 打出，"+t.name+" 拉上取消了。");}
+else if(choice==="mirror"&&removeHandCard(t,"mirror")){
+G.itemDiscard.push("mirror");
+log(G,p.name+" 對 "+t.name+" 打出。");
+executeBounce(G,p,t,effDef,legal);}
+else executeEffect(G,p,effDef,legal);
+return true;}
+G.pending={attackerId:p.seatId,targetId:t.seatId,defId:effDef.id,
+defName:effDef.name,label:legal.label,play:legal,left:15};
+log(G,p.name+" 對 "+t.name+" 打出，等待 "+t.name+" 反應（拉門／鏡，15 秒）。");
+if(pendingTimer)clearInterval(pendingTimer);
+pendingTimer=setInterval(function(){
+if(!host||!host.pending){clearPending();return;}
+host.pending.left--;
+if(host.pending.left<=0)resolvePending("none");
+else broadcast();},1000);
+return true;}
+executeEffect(G,p,effDef,legal);
+return true;}
+function endTurn(G,p){
+var reasons=dangerReasons(G,p);
+if(reasons.length){
+p.alive=false;
+G.birdDiscard=G.birdDiscard.concat(p.birds);p.birds=[];
+G.itemDiscard=G.itemDiscard.concat(p.hand);p.hand=[];
+log(G,"🌅 "+p.name+" 面前的鳥啼叫了（"+reasons.join("、")+"），只好歸宅出局！");
+var rest=alive(G);
+if(rest.length<=1){G.phase="over";G.winner=rest[0]?rest[0].name:null;
+G.winText=rest[0]?rest[0].name+" 是最後留下來的人，與君共寢到天明！":"無人留下。";
+log(G,"🏆 "+G.winText);broadcast();return;}
+}else log(G,p.name+" 平安度過這個回合。");
+do{G.turnIdx=(G.turnIdx+1)%G.players.length;}while(!G.players[G.turnIdx].alive);
+G.stage="draw";
+broadcast();scheduleBots();}
+function hostHandleAction(seatId,a){
+var G=host;if(!G)return;
+var p=playerById(G,seatId);if(!p)return;
+var isHost=seatId==="s1";
+if(a.type==="settings"&&isHost&&G.phase==="lobby"&&G.step==="settings"){
+G.settings=normalizeSettings(G,Object.assign({},G.settings,a.settings||{}));
+resetReady(G);broadcast();return;}
+if(a.type==="toReady"&&isHost&&G.phase==="lobby"&&G.step==="settings"){
+if(humans(G).length>humanSlots(G))return;
+G.step="ready";resetReady(G);log(G,"房主完成設定，進入準備階段。");
+broadcast();maybeCountdown();return;}
+if(a.type==="backSettings"&&isHost&&G.phase==="lobby"&&G.step==="ready"){
+G.step="settings";resetReady(G);broadcast();return;}
+if(a.type==="ready"&&G.phase==="lobby"&&G.step==="ready"){
+p.ready=!!a.ready;
+log(G,p.name+(p.ready?" 已準備。":" 取消準備。"));
+if(!p.ready)cancelCountdown();
+broadcast();maybeCountdown();return;}
+if(a.type==="react"&&G.pending&&G.pending.targetId===seatId){
+resolvePending(a.choice==="sliding"||a.choice==="mirror"?a.choice:"none");return;}
+if(a.type==="abort"&&isHost&&(G.phase==="play"||G.phase==="over")){
+botToken++;cancelCountdown();clearPending();
+G.phase="lobby";G.step="settings";G.winner=null;G.winText="";
+G.players=G.players.filter(function(x){return!x.isBot;});
+G.players.forEach(function(x){x.alive=true;x.birds=[];x.hand=[];});
+resetReady(G);log(G,"房主中止對局，回到準備室。");
+broadcast();return;}
+if(G.phase!=="play")return;
+if(G.pending)return; /* 等待目標反應中，逾時自動不取消 */
+var cur=G.players[G.turnIdx];
+if(!cur||cur.seatId!==seatId||!p.alive)return;
+if(a.type==="draw"&&G.stage==="draw"){doDrawPhase(G,p);broadcast();scheduleBots();return;}
+if(a.type==="play"&&G.stage==="play"){
+if(applyPlay(G,p,{cardIdx:a.cardIdx,species:a.species||null,species2:a.species2||null,
+n:a.n||0,n2:a.n2||0,birdN:a.birdN||0,targetId:a.targetId||null,copyId:a.copyId||null}))
+broadcast();
+return;}
+if(a.type==="endTurn"&&G.stage==="play"){endTurn(G,p);return;}}
+function sendAction(a){
+if(client.mode==="host")hostHandleAction(client.mySeatId,a);
+else if(client.hostConn&&client.hostConn.open)client.hostConn.send({t:"act",action:a});}
+
+/* ---------- 機器人 ---------- */
+function scheduleBots(){
+if(!host||host.phase!=="play"||host.pending)return;
+var cur=host.players[host.turnIdx];
+if(!cur||!cur.alive||!botLike(cur))return;
+var token=++botToken;
+if(botTimer)clearTimeout(botTimer);
+botTimer=setTimeout(function(){botStep(token);},750);}
+function botStep(token){
+var G=host;if(!G||G.phase!=="play"||G.pending||token!==botToken)return;
+var p=G.players[G.turnIdx];
+if(!p||!p.alive||!botLike(p))return;
+if(G.stage==="draw"){doDrawPhase(G,p);broadcast();scheduleBots();return;}
+if((G.turnPlays||0)>=14){endTurn(G,p);return;} /* 防止唱歌連鎖無限出牌 */
+var diff=G.settings.botDifficulty;
+var plays=[];
+p.hand.forEach(function(_,idx){plays=plays.concat(legalPlays(G,p,idx));});
+var base=dangerScore(G,p);
+var best=null,bestGain=0.01;
+plays.forEach(function(pl){
+var snapshot=JSON.stringify(G.players.map(function(x){return x.birds;}));
+var handSnap=JSON.stringify(G.players.map(function(x){return x.hand;}));
+var discSnap=G.itemDiscard.length;
+var effDef=pl.copyId?ITEM_BY_ID[pl.copyId]:ITEM_BY_ID[p.hand[pl.cardIdx]];
+applyPlaySilent(G,p,pl);
+var gain=base-dangerScore(G,p);
+/* 不偷看牌堆／手牌的期望值估計 */
+if(effDef){
+ if(effDef.kind==="draw")gain+=2.2;
+ else if(effDef.kind==="steal")gain+=1.6;
+ else if(effDef.kind==="killFlip")gain+=base*0.3+0.3;}
+var t=pl.targetId?playerById(G,pl.targetId):null;
+if(t&&(diff==="hard"||diff==="expert"))gain+=dangerScore(G,t)*0.25;
+if(diff==="expert"&&dangerReasons(G,p).length===0)gain+=2;
+var birdsArr=JSON.parse(snapshot),handsArr=JSON.parse(handSnap);
+G.players.forEach(function(x,i){x.birds=birdsArr[i];x.hand=handsArr[i];});
+G.itemDiscard.length=discSnap;
+if(diff==="easy")gain+=Math.random()*14-4;
+else if(diff==="medium")gain+=Math.random()*3;
+else if(diff==="hard")gain+=Math.random()*0.8;
+if(gain>bestGain){bestGain=gain;best=pl;}});
+var mustAct=dangerReasons(G,p).length>0;
+if(best&&(mustAct||bestGain>(diff==="easy"?6:0.6)||Math.random()<(diff==="easy"?0.35:0.75))){
+applyPlay(G,p,best);broadcast();scheduleBots();return;}
+endTurn(G,p);}
+function applyPlaySilent(G,p,play){
+/* 模擬不擾動牌堆、不偷看隱藏資訊：口笛以烏鴉×2 近似、霞網／唱歌／剪刀以期望值計（見 botStep） */
+var srcDef=ITEM_BY_ID[p.hand[play.cardIdx]];if(!srcDef)return;
+var def=play.copyId?ITEM_BY_ID[play.copyId]:srcDef;
+p.hand.splice(play.cardIdx,1);G.itemDiscard.push(srcDef.id);
+var t=play.targetId?playerById(G,play.targetId):null;
+if(def.kind==="killPebble"){removeBirds(p,play.species,play.n);
+ if(play.species2)removeBirds(p,play.species2,play.n2);}
+else if(def.kind==="killOne")removeBirds(p,play.species,1);
+else if(def.kind==="killSpecies")extractBirdCards(p,play.species);
+else if(def.kind==="moveBirds"&&t){
+ var m1=removeBirds(p,play.species,play.n);
+ if(m1>0)t.birds.push({sp:play.species,n:m1});
+ if(play.species2){var m2=removeBirds(p,play.species2,play.n2);
+  if(m2>0)t.birds.push({sp:play.species2,n:m2});}}
+else if(def.kind==="moveCard"&&t){
+ for(var i=0;i<p.birds.length;i++)
+  if(p.birds[i].sp===play.species&&p.birds[i].n===play.birdN){
+   t.birds.push(p.birds.splice(i,1)[0]);break;}}
+else if(def.kind==="whistle"&&t)t.birds.push({sp:"crow",n:2});
+else if(def.kind==="swapSpecies"&&t){
+ var mine=extractBirdCards(p,play.species),theirs=extractBirdCards(t,play.species);
+ p.birds=p.birds.concat(theirs);t.birds=t.birds.concat(mine);}
+else if(def.kind==="swapAll"&&t){var tmp=p.birds;p.birds=t.birds;t.birds=tmp;}
+else if(def.kind==="reshuffle"){
+ var ps=alive(G),counts=ps.map(function(x){return x.birds.length;});
+ var pool=[];ps.forEach(function(x){pool=pool.concat(x.birds);x.birds=[];});
+ shuffle(pool);var at=0;
+ ps.forEach(function(x,i){x.birds=pool.slice(at,at+counts[i]);at+=counts[i];});}}
+</script>
+<script>
+"use strict";
+/* ---------- 畫面 ---------- */
+function birdIcon(sp,size){var b=BIRDS[sp];
+ return '<span class="bic" style="background:'+b.color+(size?';width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*0.5)+'px':'')+'">'+b.kanji+'</span>';}
+function rulesHTML(){
+return '<details class="rules card"><summary>遊戲規則（點開）</summary>'+
+'<p>「三千世界鴉殺盡，與君共寢到天明。」玩家是想多留一刻的詩人，用三味線道具撲殺或移走面前的鳥，別讓牠們在當前時辰啼叫。最後未被淘汰的人獲勝。</p>'+
+'<p><b>設置：</b>時辰依丑→寅→卯→辰，丑時開始。每人發 2 張三味線（手牌隱藏）、翻 3 張鳥卡面朝上放在面前；剩下的鳥卡分成兩疊，各洗入 1 張鐘後疊成鳥牌堆。烏鴉卡一張可有 1–3 隻烏鴉，其餘鳥每張 1 隻；啼叫以面前隻數加總判定。</p>'+
+'<p><b>回合（順時針）：</b>① 抽 2 張三味線，並從鳥牌堆翻 3 張鳥卡放到自己面前（翻到鐘，時辰前進一階、繼續補翻；已是辰時則不再前進）。② 打出任意數量三味線道具。③ 結束時檢查：任一鳥種隻數達到（≥）當前時辰啼叫門檻，強制歸宅出局：將所有三味線卡和面前的鳥類卡面朝上放回對應棄牌堆並退出遊戲，由左手邊玩家開始他的回合。只剩一人時該玩家獲勝。</p>'+
+'<p><b>蝙蝠嘲諷：</b>蝙蝠永遠不啼叫，但面前有蝙蝠時，撲殺類道具只能先對蝙蝠使用，殺完蝙蝠才能殺其他鳥；只有可殺任意 1 隻並無視嘲諷。撲殺不必一次殺盡（石礫最多 3 隻），但殺該種全部。</p>'+
+'<table><tr><th>時辰</th><th>烏鴉</th><th>公雞</th><th>黃鶯</th><th>梟</th><th>蝙蝠</th></tr>'+
+'<tr><td>丑時（2:00 a.m.）</td><td>8 隻</td><td>—</td><td>—</td><td>1 隻</td><td>永不啼叫</td></tr>'+
+'<tr><td>寅時（4:00 a.m.）</td><td>5 隻</td><td>—</td><td>—</td><td>1 隻</td><td>永不啼叫</td></tr>'+
+'<tr><td>卯時（6:00 a.m.）</td><td>3 隻</td><td>2 隻</td><td>—</td><td>1 隻</td><td>永不啼叫</td></tr>'+
+'<tr><td>辰時（8:00 a.m.）</td><td>3 隻</td><td>1 隻</td><td>1 隻</td><td>1 隻</td><td>永不啼叫</td></tr></table>'+
+'<p><b>道具牌：</b>石礫＝撲殺最多 3 隻、可含 2 種（依卡面照片）；吹矢＝殺任意 1 隻、無視蝙蝠嘲諷；投網＝殺選定 1 種全部；霞網＝翻鳥堆頂 1 張，殺自己面前該種全部；水鉄砲＝移動最多 2 隻鳥給另一位玩家；案山子＝移動 1 張鳥卡給他人；口笛＝從鳥堆翻 2 張鳥卡放到另一位玩家面前；剪刀＝隨機偷 1 張手牌；部屋替＝與另一人交換面前全部的鳥；撥＝與另一人互換同 1 種鳥全部；唱歌＝抽 2 張三味線；夜鶯＝場上所有鳥收回重洗、每人重發相同張數；鏡＝複製棄牌堆頂道具效果；拉門＝取消別人對你的負面道具。</p>'+
+'<p><b>負面道具與反應：</b>把鳥移給他人（水鉄砲／案山子）、口笛、剪刀、部屋替、撥發動時，若目標持有或，可在 15 秒內反應：拉門取消該效果，鏡把效果反彈回發動者（逾時視為不反應，效果照常結算）。</p>'+
+'<p class="note">網頁版假設（來源未明說處）：支援 2–4 人；時辰前進當下不立即淘汰，輪到該玩家回合結束檢查時才判定；牌堆抽完將棄牌堆洗回；夜鶯重發張數與原來相同；霞網翻到鐘先推進時辰再補翻一張；鏡反彈為方向反轉的簡化（對稱交換被反彈則取消）；各道具張數與鳥卡組成來源未列，依網頁版設計（烏鴉卡 12 張：1隻×5、2隻×4、3隻×3；公雞6、黃鶯5、蝙蝠6、梟4、鐘2）。啼叫門檻依規則書照片為丑時8隻烏鴉、寅時5隻烏鴉、卯時3隻烏鴉或2隻公雞、辰時3隻烏鴉、1隻公雞或1隻黃鶯。</p>'+
+'<p class="note">規則來源：<a href="https://boardgamegeek.com/thread/1721583/san-qian-shi-jie-wu-ya-sha-review-in-chinese-by-bg" target="_blank" rel="noopener">BGG 中文評介</a>、<a href="https://share.google/UCknZk5881SNeSLyL" target="_blank" rel="noopener">joli1n76 部落格（含卡牌照片）</a>、<a href="https://share.google/QQSyq65tBkHR721sy" target="_blank" rel="noopener">狐狸姊姊部落格</a>、<a href="https://punchboardgame.pixnet.net/blog/posts/9459339889" target="_blank" rel="noopener">龐奇桌遊部落格</a>、<a href="https://youtu.be/mNyvgd1etpo?si=OikubUcsTstR2kxJ" target="_blank" rel="noopener">介紹影片</a></p>'+
+'</details>';}
+function segHTML(items,current,fn){
+ return '<div class="seg">'+items.map(function(it){
+  return '<button type="button" class="'+(String(it[0])===String(current)?"on":"")+
+   '" onclick="'+fn+'(\''+it[0]+'\')">'+it[1]+'</button>';}).join("")+'</div>';}
+function diffLabel(d){var f=DIFFS.filter(function(x){return x[0]===d;})[0];return f?f[1]:d;}
+function heroHTML(){
+ return '<div class="hero"><div class="moon"></div><h1>三千世界鴉殺盡</h1>'+
+ '<div class="sub">C R O W S &nbsp; O V E R K I L L</div>'+
+ '<p>三千世界鴉殺盡，與君共寢到天明。2–4 人淘汰制：翻鳥、打道具，別讓面前的鳥在當前時辰啼叫——最後留下來的人獲勝。約 10 分鐘一場。</p>'+
+ '<svg class="crows" viewBox="0 0 1000 44" preserveAspectRatio="none"><path d="M0 44 L0 30 Q120 14 260 26 T560 22 T1000 28 L1000 44 Z" fill="#0a0e24"/><g fill="#05071a"><path d="M180 22 q6-8 13-2 q7-6 13 2 q-7-1-13 3 q-6-4-13-3Z"/><path d="M420 14 q5-7 11-2 q6-5 11 2 q-6-1-11 3 q-5-4-11-3Z"/><path d="M700 20 q6-8 13-2 q7-6 13 2 q-7-1-13 3 q-6-4-13-3Z"/></g></svg></div>';}
+function homeHTML(){
+ var h=client.home;
+ var botOpts=[];for(var i=0;i<h.total;i++)botOpts.push([i,i+" 位"]);
+ return heroHTML()+(client.error?'<div class="err">'+esc(client.error)+'</div>':"")+
+ '<div class="grid2"><div class="card"><h2>建立房間</h2>'+
+ '<label class="fld">你的名字</label><input class="inp" id="hName" maxlength="12" value="'+esc(h.name)+'" placeholder="輸入名字">'+
+ '<label class="fld">總人數（2–4 人）</label>'+segHTML([[2,"2 人"],[3,"3 人"],[4,"4 人"]],h.total,"homeSetTotal")+
+ '<label class="fld">機器人補位</label>'+segHTML(botOpts,h.bots,"homeSetBots")+
+ '<label class="fld">機器人難度</label>'+segHTML(DIFFS,h.difficulty,"homeSetDiff")+
+ '<button type="button" class="btn primary big" onclick="uiCreate()">建立房間</button>'+
+ '<button type="button" class="btn big" onclick="uiSolo()">快速單人測試（機器人補滿）</button>'+
+ '<p class="note">房主的裝置主持對局，遊戲期間請保持此頁面開啟。朋友用房間碼加入，免帳號。</p></div>'+
+ '<div class="card"><h2>加入房間</h2>'+
+ '<label class="fld">你的名字</label><input class="inp" id="jName" maxlength="12" value="'+esc(h.name)+'" placeholder="輸入名字">'+
+ '<label class="fld">房間碼（4 碼）</label><input class="inp" id="jCode" maxlength="4" value="'+esc(h.code)+'" placeholder="例如 AB3K" style="text-transform:uppercase;letter-spacing:.3em">'+
+ '<button type="button" class="btn primary big" onclick="uiJoin()" '+(client.joining?"disabled":"")+'>'+(client.joining?"連線中…":"加入房間")+'</button>'+
+ '<p class="note">斷線後用同一個名字與房間碼重新加入，可回到原座位；斷線期間由機器人託管。</p></div></div>'+
+ rulesHTML();}
+function readHome(){var n=document.getElementById("hName"),j=document.getElementById("jName"),c=document.getElementById("jCode");
+ if(n&&n.value.trim())client.home.name=n.value.trim();
+ if(j&&j.value.trim())client.home.name=j.value.trim();
+ if(c)client.home.code=c.value.trim().toUpperCase();}
+function homeSetTotal(v){readHome();client.home.total=+v;
+ if(client.home.bots>client.home.total-1)client.home.bots=client.home.total-1;render();}
+function homeSetBots(v){readHome();client.home.bots=+v;render();}
+function homeSetDiff(v){readHome();client.home.difficulty=v;render();}
+function uiCreate(){readHome();
+ if(!client.home.name){client.error="請先輸入名字。";render();return;}
+ client.error="";
+ hostCreateRoom(client.home.name,{total:client.home.total,bots:client.home.bots,botDifficulty:client.home.difficulty},false);}
+function uiSolo(){readHome();
+ if(!client.home.name)client.home.name="詩人";
+ client.error="";
+ hostCreateRoom(client.home.name,{total:client.home.total,bots:client.home.total-1,botDifficulty:client.home.difficulty},true);}
+function uiJoin(){readHome();
+ if(!client.home.name){client.error="請先輸入名字。";render();return;}
+ if(client.home.code.length!==4){client.error="請輸入 4 碼房間碼。";render();return;}
+ client.error="";joinRoom(client.home.name,client.home.code);}
+function joinRoom(name,code){
+ if(typeof Peer==="undefined"){client.error="連線元件載入失敗，請檢查網路後重新整理。";render();return;}
+ client.joining=true;render();
+ var peer=new Peer();client.peer=peer;var done=false;
+ var timer=setTimeout(function(){if(!done){done=true;client.joining=false;
+  client.error="找不到房間碼 "+code+"，請確認房主已建立房間且頁面開啟中。";
+  try{peer.destroy();}catch(e){}render();}},9000);
+ peer.on("open",function(){
+  var conn=peer.connect(PEER_PREFIX+code.toLowerCase(),{reliable:true});
+  client.hostConn=conn;
+  conn.on("open",function(){conn.send({t:"join",name:name});});
+  conn.on("data",function(data){
+   if(data.t==="state"){if(!done){done=true;clearTimeout(timer);}
+    client.mode="guest";client.myName=name;client.code=code;client.joining=false;
+    client.view=data.view;client.mySeatId=data.view.mySeatId;render();}
+   else if(data.t==="reject"){done=true;clearTimeout(timer);client.joining=false;
+    client.error=data.msg;try{peer.destroy();}catch(e){}render();}});
+  conn.on("close",function(){if(client.mode==="guest"){
+   client.error="與房主的連線中斷。可用同名與房間碼重新加入回到座位。";
+   client.mode=null;client.view=null;render();}});
+  conn.on("error",function(){if(!done){done=true;clearTimeout(timer);client.joining=false;
+   client.error="連線失敗，請確認房間碼後再試。";render();}});});
+ peer.on("error",function(err){if(!done){done=true;clearTimeout(timer);client.joining=false;
+  client.error="連線失敗（"+(err&&err.type||"未知")+"），請確認房間碼後再試。";render();}});}
+function leaveAll(){
+ botToken++;cancelCountdown();clearPending();
+ if(client.peer){try{client.peer.destroy();}catch(e){}}
+ client.mode=null;client.view=null;client.peer=null;client.hostConn=null;
+ client.conns={};host=null;client.confirm=null;client.error="";client.ui.selCard=null;
+ render();}
+function askConfirm(text,fn){client.confirm={text:text,fn:fn};render();}
+function confirmYes(){var f=client.confirm&&client.confirm.fn;client.confirm=null;if(f)f();else render();}
+function confirmNo(){client.confirm=null;render();}
+
+function lobbyHTML(v){
+ var isHost=client.mode==="host";
+ var s=v.settings,hs=v.players.filter(function(p){return !p.isBot;});
+ var slots=s.total-s.bots;
+ var rows=v.players.map(function(p){
+  var tags=(p.seatId==="s1"?'<span class="badge gold">房主</span>':"")+
+   (p.isBot?'<span class="badge">機器人</span>':
+    p.connected?'<span class="badge ok">已連線</span>':'<span class="badge warn">斷線</span>');
+  var ready=v.step==="ready"&&!p.isBot?(p.ready?'<span class="badge ok">已準備</span>':'<span class="badge warn">未準備</span>'):"";
+  return '<div class="prow"><span class="grow"><b>'+esc(p.name)+'</b>'+tags+ready+'</span></div>';}).join("");
+ var botRow=s.bots>0?'<div class="prow"><span class="grow">機器人 × '+s.bots+'<span class="badge">'+diffLabel(s.botDifficulty)+'</span></span></div>':"";
+ var head='<div class="bar"><span class="grow st">房間碼 <b style="color:#e5c65c;letter-spacing:.25em;font-size:20px">'+esc(client.code)+'</b>'+
+  '<span class="badge">'+s.total+' 人局</span><span class="badge">真人 '+hs.length+'／'+slots+'</span></span>'+
+  '<button type="button" class="btn" onclick="askConfirm(\'確定要離開房間嗎？\',leaveAll)">離開</button></div>';
+ var body="";
+ if(v.step==="settings"){
+  if(isHost){
+   var botOpts=[];for(var i=0;i<s.total;i++)botOpts.push([i,i+" 位"]);
+   body='<div class="card"><h2>① 房主設定</h2>'+
+   '<label class="fld">總人數（2–4 人）</label>'+segHTML([[2,"2 人"],[3,"3 人"],[4,"4 人"]],s.total,"lobbySetTotal")+
+   '<label class="fld">機器人補位</label>'+segHTML(botOpts,s.bots,"lobbySetBots")+
+   '<label class="fld">機器人難度</label>'+segHTML(DIFFS,s.botDifficulty,"lobbySetDiff")+
+   '<button type="button" class="btn primary big" onclick="sendAction({type:\'toReady\'})">設定完成，進入準備</button>'+
+   '<p class="note">把房間碼告訴朋友，他們輸入名字與房間碼即可加入（免帳號）。對局期間房主請保持此頁面開啟。</p></div>';
+  }else body='<div class="card"><h2>等待房主設定…</h2><p class="note">房主設定人數與機器人後，會進入準備階段。</p></div>';
+ }else{
+  var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
+  var waiting=hs.length<slots;
+  body='<div class="card"><h2>② 全員準備</h2>'+
+  (v.countdown!=null?'<div class="code">'+v.countdown+'</div><p class="note" style="text-align:center">全員準備完成，即將開始…（取消準備可停止）</p>':
+   waiting?'<p class="note">等待真人加入：目前 '+hs.length+'／'+slots+' 位。把房間碼 <b>'+esc(client.code)+'</b> 告訴朋友。</p>':
+   '<p class="note">人數到齊，所有真人按下準備後 3 秒開始。</p>')+
+  (me&&me.ready?
+   '<button type="button" class="btn big" onclick="sendAction({type:\'ready\',ready:false})">取消準備</button>':
+   '<button type="button" class="btn primary big" onclick="sendAction({type:\'ready\',ready:true})">我準備好了</button>')+
+  (isHost?'<button type="button" class="btn big" onclick="sendAction({type:\'backSettings\'})">回到設定</button>':"")+
+  '</div>';
+ }
+ return head+'<div class="card"><h2>玩家</h2>'+rows+botRow+'</div>'+body+rulesHTML();}
+function lobbySetTotal(v){sendAction({type:"settings",settings:{total:+v}});}
+function lobbySetBots(v){sendAction({type:"settings",settings:{bots:+v}});}
+function lobbySetDiff(v){sendAction({type:"settings",settings:{botDifficulty:v}});}
+
+function timeHTML(v){
+ return '<div class="card"><h2>時辰</h2><div class="timebox">'+TIMES.map(function(t,i){
+  return '<div class="tcell'+(i===v.timeIdx?" on":"")+'"><div class="tk">'+t.k+'</div>'+
+  '<div class="td">烏鴉 '+t.crow+' 隻啼叫'+
+  (t.chicken<99?'<br>雞 '+t.chicken+' 隻啼叫':"")+
+  (t.uguisu<99?'<br>鶯 '+t.uguisu+' 隻啼叫':"")+
+  '<br>梟 1 隻即啼叫・蝙蝠永不啼叫</div></div>';}).join("")+'</div>'+
+ '<p class="note">鳥牌堆剩 '+v.birdDeckCount+' 張（含鐘）・三味線牌堆剩 '+v.itemDeckCount+' 張。翻到鐘，時辰前進一階。</p></div>';}
+function seatHTML(v,p){
+ var isTurn=v.turnSeatId===p.seatId&&v.phase==="play";
+ var groups=BIRD_KEYS.map(function(sp){
+  var c=countBirds(p,sp);if(!c)return"";
+  var t=thr(v.timeIdx,sp);
+  var cls=c>=t?" over":(t<99&&c===t-1?" near":"");
+  return '<span class="bgrp'+cls+'">'+birdIcon(sp)+'<span><span class="bn">'+BIRDS[sp].name+'</span> '+
+   '<span class="bc">×'+c+'</span><br><span class="th">'+(t>=99?"不會啼叫":"門檻 "+t+" 隻")+'</span></span></span>';}).join("");
+ var cards=p.birds.map(function(b){
+  return '<span class="bcard">'+birdIcon(b.sp)+birdLabel(b)+'</span>';}).join("");
+ return '<div class="seat'+(isTurn?" turn":"")+(p.alive?"":" out")+'">'+
+ '<span class="nm">'+esc(p.name)+'</span>'+
+ (p.seatId===v.mySeatId?'<span class="badge gold">你</span>':"")+
+ (p.isBot?'<span class="badge">機器人</span>':p.connected?"":'<span class="badge warn">斷線託管</span>')+
+ (p.alive?(isTurn?'<span class="badge gold">行動中</span>':'<span class="badge ok">在室</span>')
+        :'<span class="badge warn">歸宅</span>')+
+ '<div class="note" style="margin-top:4px">三味線手牌 '+p.handCount+' 張・面前鳥卡 '+p.birds.length+' 張</div>'+
+ '<div class="birds">'+(groups||'<span class="note">面前沒有鳥</span>')+'</div>'+
+ (cards?'<div class="birds" style="min-height:0">'+cards+'</div>':"")+'</div>';}
+function myLegalPlays(v,cardIdx){
+ /* 以公開資訊在前端列出合法用法（手牌只有自己看得到） */
+ var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
+ if(!me)return[];
+ var fakeG={timeIdx:v.timeIdx,players:v.players,itemDiscard:v.itemDiscardTop?[v.itemDiscardTop]:[]};
+ var fakeP={seatId:me.seatId,alive:me.alive,birds:me.birds,hand:v.myHand};
+ return legalPlays(fakeG,fakeP,cardIdx);}
+function handHTML(v,myTurn){
+ var sel=client.ui.selCard;
+ if(sel!=null&&sel>=v.myHand.length)sel=client.ui.selCard=null;
+ var cards=v.myHand.map(function(id,idx){
+  var def=ITEM_BY_ID[id];
+  var usable=myTurn&&v.stage==="play"&&myLegalPlays(v,idx).length>0;
+  return '<button type="button" class="icard'+(sel===idx?" sel":"")+(myTurn&&v.stage==="play"&&!usable?" dead":"")+
+   '" onclick="uiSelCard('+idx+')"><span class="ik">三味線</span>'+
+   '<span class="inm">'+def.name+'</span><span class="ief">'+def.eff+'</span>'+
+   '<span class="iuse">'+(myTurn&&v.stage==="play"?(usable?"點選使用":"目前用不了"):"")+'</span></button>';}).join("");
+ var opts="";
+ if(sel!=null&&myTurn&&v.stage==="play"){
+  var plays=myLegalPlays(v,sel);
+  var def2=ITEM_BY_ID[v.myHand[sel]];
+  opts='<div style="margin-top:12px"><b>【'+def2.name+'】</b> '+
+   (plays.length?"選擇用法：":"目前沒有合法用法"+(def2.kind==="reaction"?"（拉門是反應牌，別人對你用負面道具時才能打出）":def2.kind==="mirror"?"（棄牌堆頂目前沒有可複製的道具）":"")+"。")+
+   '<div class="opts">'+plays.map(function(pl){
+     return '<button type="button" class="btn primary" onclick="uiPlayEncoded(\''+encodeURIComponent(JSON.stringify(pl))+'\')">'+esc(pl.label)+'</button>';}).join("")+
+   '<button type="button" class="btn" onclick="uiSelCard(null)">取消</button></div></div>';
+ }
+ return '<div class="card"><h2>你的三味線（'+v.myHand.length+' 張，只有你看得到）</h2>'+
+ (v.myHand.length?'<div class="hand">'+cards+'</div>':'<p class="note">手牌用完了。</p>')+opts+'</div>';}
+function uiSelCard(idx){client.ui.selCard=(client.ui.selCard===idx?null:idx);render();}
+function uiPlayEncoded(enc){
+ client.ui.selCard=null;
+ var pl=JSON.parse(decodeURIComponent(enc));
+ sendAction({type:"play",cardIdx:pl.cardIdx,species:pl.species||null,species2:pl.species2||null,
+  n:pl.n||0,n2:pl.n2||0,birdN:pl.birdN||0,targetId:pl.targetId||null,copyId:pl.copyId||null});}
+function uiReact(choice){sendAction({type:"react",choice:choice});}
+function gameHTML(v){
+ var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
+ var cur=v.players.filter(function(p){return p.seatId===v.turnSeatId;})[0];
+ var myTurn=v.phase==="play"&&cur&&cur.seatId===v.mySeatId&&me&&me.alive;
+ var status="";
+ if(v.phase==="over")status="對局結束";
+ else if(!me||!me.alive)status="你已歸宅，觀戰中——等最後一人留下。";
+ else if(v.pending&&v.pending.targetId===v.mySeatId)status="有人對你使用負面道具，請選擇是否反應（"+v.pending.left+" 秒）。";
+ else if(v.pending)status="等待對方反應（拉門／鏡，剩 "+v.pending.left+" 秒）…";
+ else if(myTurn)status=v.stage==="draw"?"輪到你：先抽牌（2 張三味線＋翻 3 張鳥卡）":"輪到你：打出任意數量三味線，處理完按結束回合檢查啼叫。";
+ else status="等待 "+(cur?esc(cur.name):"")+" 行動…";
+ var actions="";
+ if(myTurn&&!v.pending&&v.stage==="draw")actions='<button type="button" class="btn primary" onclick="sendAction({type:\'draw\'})">抽牌</button>';
+ if(myTurn&&!v.pending&&v.stage==="play")actions='<button type="button" class="btn primary" onclick="uiEndTurn()">結束回合（檢查啼叫）</button>';
+ var bar='<div class="bar"><span class="grow st"><b>'+TIMES[v.timeIdx].k+'</b>・'+status+'</span>'+actions+
+ (client.mode==="host"?'<button type="button" class="btn danger" onclick="askConfirm(\'確定中止對局回到準備室嗎？\',function(){sendAction({type:\'abort\'})})">中止</button>':"")+
+ '<button type="button" class="btn" onclick="askConfirm(\'確定離開嗎？'+(client.mode==="host"?"房主離開對局將結束。":"斷線期間由機器人託管。")+'\',leaveAll)">離開</button></div>';
+ var win=v.phase==="over"?'<div class="card bigwin"><div class="w">🏆 '+esc(v.winner||"")+'</div>'+
+  '<p>'+esc(v.winText)+'</p>'+
+  (client.mode==="host"?'<button type="button" class="btn primary big" onclick="sendAction({type:\'abort\'})">回到準備室再來一場</button>':
+   '<p class="note">等待房主回到準備室再來一場。</p>')+'</div>':"";
+ var pend="";
+ if(v.pending){
+  var atk=v.players.filter(function(x){return x.seatId===v.pending.attackerId;})[0];
+  pend='<div class="pending"><b>'+esc(atk?atk.name:"")+'</b> 對 '+
+   (v.pending.targetId===v.mySeatId?"你":esc((v.players.filter(function(x){return x.seatId===v.pending.targetId;})[0]||{}).name||""))+
+   ' 使用【'+esc(v.pending.defName)+'】：'+esc(v.pending.label)+'（剩 '+v.pending.left+' 秒，逾時不取消）';
+  if(v.pending.targetId===v.mySeatId){
+   pend+='<div class="opts">'+
+    (v.myHand.indexOf("sliding")>=0?'<button type="button" class="btn primary" onclick="uiReact(\'sliding\')">拉門：取消效果</button>':"")+
+    (v.myHand.indexOf("mirror")>=0?'<button type="button" class="btn primary" onclick="uiReact(\'mirror\')">鏡：反彈效果</button>':"")+
+    '<button type="button" class="btn" onclick="uiReact(\'none\')">不反應</button></div>';}
+  pend+='</div>';}
+ return bar+pend+win+timeHTML(v)+
+ '<div class="card"><h2>玩家與面前的鳥</h2><div class="seats">'+
+ v.players.map(function(p){return seatHTML(v,p);}).join("")+'</div></div>'+
+ (me&&me.alive?handHTML(v,myTurn):"")+
+ '<div class="card"><h2>對局紀錄</h2><div class="log">'+
+ v.log.map(function(m){return '<div>'+esc(m)+'</div>';}).join("")+'</div></div>'+
+ rulesHTML();}
+function uiEndTurn(){client.ui.selCard=null;sendAction({type:"endTurn"});}
+function render(){
+ var app=document.getElementById("app");
+ var html;
+ if(!client.mode||!client.view)html=homeHTML();
+ else if(client.view.phase==="lobby")html=lobbyHTML(client.view);
+ else html=gameHTML(client.view);
+ if(client.confirm)html+='<div class="modal"><div class="box"><p style="line-height:1.7">'+esc(client.confirm.text)+'</p>'+
+  '<div class="row"><button type="button" class="btn" onclick="confirmNo()">取消</button>'+
+  '<button type="button" class="btn primary" onclick="confirmYes()">確定</button></div></div></div>';
+ app.innerHTML=html;}
+render();
+</script>
+</body></html>
