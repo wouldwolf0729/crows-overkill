@@ -101,22 +101,22 @@ var TIMES=[{k:"丑時",crow:8,chicken:99,uguisu:99},
 {k:"卯時",crow:3,chicken:2,uguisu:99},
 {k:"辰時",crow:3,chicken:1,uguisu:1}];
 function thr(timeIdx,sp){if(sp==="owl")return 1;if(sp==="bat")return 99;return TIMES[timeIdx][sp];}
-/* 道具效果依 BGG／joli1n76（含卡牌照片）／狐狸姊姊三篇來源修正；張數來源未列，為網頁版假設 */
+/* 三味線牌依影片 youtu.be/w8tkUO4veig 調查：共 30 張、14 種（張數見各 count，合計 30） */
 var ITEM_DEFS=[
-{id:"pebble",name:"石礫",kind:"killPebble",count:5,eff:"撲殺自己面前最多 3 隻鳥，可含 2 種（卡面照片）"},
-{id:"dart",name:"吹矢",kind:"killOne",count:4,eff:"撲殺任意 1 隻鳥，無視蝙蝠嘲諷"},
-{id:"net",name:"投網",kind:"killSpecies",count:3,eff:"撲殺自己面前選定 1 種鳥的全部"},
-{id:"mistnet",name:"霞網",kind:"killFlip",count:2,eff:"翻鳥牌堆頂 1 張，撲殺自己面前該種鳥全部"},
-{id:"watergun",name:"水鉄砲",kind:"moveBirds",count:3,neg:true,eff:"把自己面前最多 2 隻鳥移到另一位玩家面前"},
-{id:"scarecrow",name:"案山子",kind:"moveCard",count:3,neg:true,eff:"把自己面前 1 張鳥卡移到另一位玩家面前"},
-{id:"whistle",name:"口笛",kind:"whistle",count:3,neg:true,eff:"從鳥牌堆翻 2 張鳥卡放到另一位玩家面前（翻到鐘推進時辰）"},
-{id:"scissors",name:"剪刀",kind:"steal",count:3,neg:true,eff:"隨機偷另一位玩家 1 張三味線手牌"},
-{id:"roomswap",name:"部屋替",kind:"swapAll",count:2,neg:true,eff:"與另一位玩家交換面前全部的鳥（換房間）"},
-{id:"swapsp",name:"撥",kind:"swapSpecies",count:3,neg:true,eff:"與另一位玩家互換同 1 種鳥的全部"},
-{id:"mirror",name:"鏡",kind:"mirror",count:2,eff:"複製棄牌堆頂道具的效果；被負面道具指定時也可反應反彈"},
-{id:"sing",name:"唱歌",kind:"draw",count:3,eff:"抽 2 張三味線"},
-{id:"nightingale",name:"夜鶯",kind:"reshuffle",count:1,eff:"場上所有鳥收回重洗，每人重發與原來相同張數的鳥卡"},
-{id:"sliding",name:"拉門",kind:"reaction",count:3,eff:"反應牌：取消別人對你使用的負面道具（自己回合不能主動打出）"}];
+{id:"pebble",name:"石礫",kind:"killPebble",count:2,eff:"移除自己面前至多 2 隻鳥，任意組合"},
+{id:"dart",name:"吹箭",kind:"killOne",count:2,eff:"移除自己面前 1 隻鳥，無視蝙蝠嘲諷"},
+{id:"watergun",name:"水鐵砲",kind:"moveBirds",count:3,neg:true,eff:"把自己面前至多 2 隻鳥移到另一位玩家面前"},
+{id:"scarecrow",name:"稻草人",kind:"moveCard",count:3,neg:true,eff:"把自己面前 1 張烏鴉牌移到另一位玩家面前"},
+{id:"net",name:"投網",kind:"killSpecies",count:2,eff:"移除自己面前選定 1 種鳥的全部（有蝙蝠先選蝙蝠）"},
+{id:"trapnet",name:"陷阱網",kind:"killOtherSpecies",count:3,neg:true,eff:"移除另一位玩家面前選定 1 種鳥的全部（對方有蝙蝠先選蝙蝠）"},
+{id:"sliding",name:"拉門",kind:"reaction",count:3,eff:"反應牌：取消別人對你使用的三味線（吹口哨被取消時，抽出的鳥改放使用者面前；夜鷹免疫）"},
+{id:"mirror",name:"鏡子",kind:"reaction",count:2,eff:"反應牌：把別人對你使用的效果反彈給任意 1 人（夜鷹免疫；無主動複製效果）"},
+{id:"sing",name:"唱歌",kind:"draw",count:2,eff:"抽 2 張三味線"},
+{id:"scissors",name:"剪刀",kind:"steal",count:2,neg:true,eff:"隨機偷另一位玩家 1 張三味線手牌"},
+{id:"plectrum",name:"撥",kind:"takeSpecies",count:2,neg:true,eff:"選 1 人，把他面前選定 1 種鳥的全部移到自己面前（對方有蝙蝠先選蝙蝠）"},
+{id:"roomswap",name:"換房間",kind:"swapAll",count:1,neg:true,eff:"與另一位玩家交換面前全部的鳥"},
+{id:"whistle",name:"吹口哨",kind:"whistle",count:1,neg:true,eff:"選 1 人，從鳥牌堆抽 2 張鳥卡放到他面前（翻到鐘推進時辰）"},
+{id:"nightingale",name:"夜鷹",kind:"reshuffle",count:2,eff:"把自己面前全部鳥卡面朝下洗勻，從自己開始順時針輪流發給每位玩家 1 張直到發完再翻開（不受拉門／鏡子影響）"}];
 var ITEM_BY_ID={};ITEM_DEFS.forEach(function(d){ITEM_BY_ID[d.id]=d;});
 /* 鳥卡組成來源未列張數，為網頁版假設：烏鴉卡 12 張（1隻×5、2隻×4、3隻×3），其餘每張 1 隻，鐘 2 張 */
 var BIRD_COUNTS={chicken:6,uguisu:5,bat:6,owl:4};
@@ -230,7 +230,6 @@ return{phase:G.phase,step:G.step,settings:G.settings,timeIdx:G.timeIdx,stage:G.s
 turnSeatId:(G.phase==="play"&&G.players[G.turnIdx])?G.players[G.turnIdx].seatId:null,
 turnNum:G.turnNum,birdDeckCount:G.birdDeck.length,itemDeckCount:G.itemDeck.length,
 winner:G.winner,winText:G.winText,countdown:G.countdown,log:G.log,mySeatId:seatId,
-itemDiscardTop:G.itemDiscard.length?G.itemDiscard[G.itemDiscard.length-1]:null,
 pending:G.pending?{attackerId:G.pending.attackerId,targetId:G.pending.targetId,
 defName:G.pending.defName,label:G.pending.label,left:G.pending.left}:null,
 players:G.players.map(function(p){return{seatId:p.seatId,name:p.name,isBot:p.isBot,
@@ -300,7 +299,7 @@ if(!G.birdDeck.length){if(!G.birdDiscard.length)return{card:null,bells:bells};
 G.birdDeck=shuffle(G.birdDiscard);G.birdDiscard=[];log(G,"鳥牌堆抽完，棄牌堆洗回。");}
 var b=G.birdDeck.pop();
 if(b==="bell"){bells++;G.birdDiscard.push("bell");
-if(G.timeIdx<3){G.timeIdx++;log(G,"🔔 鐘聲響起！時辰前進到"+TIMES[G.timeIdx].k+"，鳥的啼叫門檻降低了。");}
+if(G.timeIdx<3){G.timeIdx++;log(G,"🔔 鐘聲響起！時辰前進到"+TIMES[G.timeIdx].k+"，鳥的啼叫門檻降低了。（翻鐘當下不淘汰任何人，每人等自己回合結束檢查面前鳥數才判定。）");}
 else log(G,"🔔 鐘聲響起，但已是辰時，時辰不再前進。");
 }else return{card:b,bells:bells};}
 return{card:null,bells:bells};}
@@ -314,103 +313,107 @@ var items=drawItems(G,p,2);
 var res=drawBirds(G,p,3);
 log(G,p.name+" 的回合：抽 2 張三味線，翻到 "+res.got.map(birdLabel).join("、")+(res.bells?"（鐘 ×"+res.bells+"）":"")+"。");
 G.stage="play";}
-function comboOptions(p,speciesList,maxTotal){
-/* 產生總數剛好 min(maxTotal,可用總數) 的 1–2 種組合（殺／移少於上限沒有好處，藉此縮減選項） */
-var avail=speciesList.map(function(sp){return{sp:sp,c:countBirds(p,sp)};})
+function comboOptions(p,maxTotal){
+/* 至多 maxTotal 隻的任意組合（1 隻或 2 隻、1–2 種）。
+   蝙蝠嘲諷：面前有蝙蝠時，指定鳥的效果須先包含蝙蝠，處理完蝙蝠才輪到其他鳥。 */
+var avail=BIRD_KEYS.map(function(sp){return{sp:sp,c:countBirds(p,sp)};})
 .filter(function(x){return x.c>0;});
-var total=avail.reduce(function(s,x){return s+x.c;},0);
-var want=Math.min(maxTotal,total),out=[];
-if(!want)return out;
-avail.forEach(function(x){if(x.c>=want)out.push([{sp:x.sp,n:want}]);});
-for(var i=0;i<avail.length;i++)for(var j=i+1;j<avail.length;j++)
-for(var a=1;a<want;a++){var b=want-a;
-if(a<=avail[i].c&&b<=avail[j].c)out.push([{sp:avail[i].sp,n:a},{sp:avail[j].sp,n:b}]);}
+var bats=countBirds(p,"bat"),out=[];
+avail.forEach(function(x){
+for(var n=1;n<=Math.min(maxTotal,x.c);n++){
+if(bats>0&&x.sp!=="bat")continue; /* 單一種非蝙蝠：被嘲諷擋下 */
+out.push([{sp:x.sp,n:n}]);}});
+for(var i=0;i<avail.length;i++)for(var j=i+1;j<avail.length;j++){
+if(bats>0&&avail[i].sp!=="bat"&&avail[j].sp!=="bat")continue;
+out.push([{sp:avail[i].sp,n:1},{sp:avail[j].sp,n:1}]);}
 return out;}
-function genOptions(G,p,def,cardIdx,copyId){
+function speciesOptions(p){
+/* 選 1 種全部：面前有蝙蝠時只能先選蝙蝠 */
+if(countBirds(p,"bat")>0)return["bat"];
+return BIRD_KEYS.filter(function(sp){return countBirds(p,sp)>0;});}
+function genOptions(G,p,def,cardIdx){
 var others=alive(G).filter(function(x){return x.seatId!==p.seatId;});
 var out=[],bats=countBirds(p,"bat");
 function mk(extra,label){var o={cardIdx:cardIdx,species:null,species2:null,n:0,n2:0,
-birdN:0,targetId:null,copyId:copyId||null,label:label};
+birdN:0,targetId:null,discard:false,label:label};
 Object.keys(extra).forEach(function(k){o[k]=extra[k];});out.push(o);}
-var prefix=copyId?"鏡複製：":"";
 if(def.kind==="killPebble"){
-/* 蝙蝠嘲諷：面前有蝙蝠時撲殺只能先殺蝙蝠 */
-comboOptions(p,bats>0?["bat"]:BIRD_KEYS,3).forEach(function(combo){
-var label=prefix+"撲殺 "+combo.map(function(c){return BIRDS[c.sp].name+"×"+c.n;}).join("＋");
+comboOptions(p,2).forEach(function(combo){
 mk({species:combo[0].sp,n:combo[0].n,
-species2:combo[1]?combo[1].sp:null,n2:combo[1]?combo[1].n:0},label);});}
+species2:combo[1]?combo[1].sp:null,n2:combo[1]?combo[1].n:0},
+"移除 "+combo.map(function(c){return BIRDS[c.sp].name+"×"+c.n;}).join("＋"));});}
 else if(def.kind==="killOne"){BIRD_KEYS.forEach(function(sp){
-if(countBirds(p,sp)>0)mk({species:sp,n:1},prefix+"撲殺 "+BIRDS[sp].name+"×1（無視蝙蝠嘲諷）");});}
+if(countBirds(p,sp)>0)mk({species:sp,n:1},"移除 "+BIRDS[sp].name+"×1（無視蝙蝠嘲諷）");});}
 else if(def.kind==="killSpecies"){
-(bats>0?["bat"]:BIRD_KEYS).forEach(function(sp){var c=countBirds(p,sp);
-if(c>0)mk({species:sp,n:c},prefix+"撲殺 "+BIRDS[sp].name+" 全部×"+c);});}
-else if(def.kind==="killFlip"){
-mk({},prefix+"翻鳥堆頂 1 張，撲殺自己面前該種全部"+(bats>0?"（有蝙蝠時翻到非蝙蝠會被嘲諷擋下）":""));}
+speciesOptions(p).forEach(function(sp){var c=countBirds(p,sp);
+mk({species:sp,n:c},"移除自己面前"+BIRDS[sp].name+" 全部×"+c);});}
+else if(def.kind==="killOtherSpecies"){
+others.forEach(function(t){
+speciesOptions(t).forEach(function(sp){var c=countBirds(t,sp);
+mk({species:sp,n:c,targetId:t.seatId},
+"移除 "+t.name+" 面前"+BIRDS[sp].name+" 全部×"+c);});});}
 else if(def.kind==="moveBirds"){
-comboOptions(p,BIRD_KEYS,2).forEach(function(combo){
+comboOptions(p,2).forEach(function(combo){
 others.forEach(function(t){
 mk({species:combo[0].sp,n:combo[0].n,
 species2:combo[1]?combo[1].sp:null,n2:combo[1]?combo[1].n:0,targetId:t.seatId},
-prefix+"把 "+combo.map(function(c){return BIRDS[c.sp].name+"×"+c.n;}).join("＋")+" 移給 "+t.name);});});}
+"把 "+combo.map(function(c){return BIRDS[c.sp].name+"×"+c.n;}).join("＋")+" 移給 "+t.name);});});}
 else if(def.kind==="moveCard"){
-var seen={};
-p.birds.forEach(function(b){var key=b.sp+"-"+b.n;if(seen[key])return;seen[key]=true;
+/* 稻草人指定烏鴉牌；面前有蝙蝠時嘲諷擋下，不能指定烏鴉（只能先處理蝙蝠或不使用效果棄掉） */
+if(bats===0){var seen={};
+p.birds.forEach(function(b){if(b.sp!=="crow")return;
+var key="crow-"+b.n;if(seen[key])return;seen[key]=true;
 others.forEach(function(t){
-mk({species:b.sp,birdN:b.n,targetId:t.seatId},
-prefix+"把鳥卡 "+birdLabel(b)+" 移給 "+t.name);});});}
+mk({species:"crow",birdN:b.n,targetId:t.seatId},
+"把烏鴉牌 "+birdLabel(b)+" 移給 "+t.name);});});}}
 else if(def.kind==="whistle"){others.forEach(function(t){
-mk({targetId:t.seatId},prefix+"翻 2 張鳥卡放到 "+t.name+" 面前");});}
+mk({targetId:t.seatId},"抽 2 張鳥卡放到 "+t.name+" 面前");});}
 else if(def.kind==="steal"){others.forEach(function(t){
-if(targetHandCount(t)>0)mk({targetId:t.seatId},prefix+"隨機偷 "+t.name+" 1 張手牌");});}
+if(targetHandCount(t)>0)mk({targetId:t.seatId},"隨機偷 "+t.name+" 1 張手牌");});}
 else if(def.kind==="swapAll"){others.forEach(function(t){
-mk({targetId:t.seatId},prefix+"與 "+t.name+" 交換面前全部的鳥（我 "+totalBirds(p)+" 隻 ⇄ 他 "+totalBirds(t)+" 隻）");});}
-else if(def.kind==="swapSpecies"){BIRD_KEYS.forEach(function(sp){
+mk({targetId:t.seatId},"與 "+t.name+" 交換面前全部的鳥（我 "+totalBirds(p)+" 隻 ⇄ 他 "+totalBirds(t)+" 隻）");});}
+else if(def.kind==="takeSpecies"){
 others.forEach(function(t){
-if(countBirds(p,sp)!==countBirds(t,sp)&&(countBirds(p,sp)+countBirds(t,sp))>0)
-mk({species:sp,targetId:t.seatId},
-prefix+"與 "+t.name+" 互換"+BIRDS[sp].name+"全部（我 "+countBirds(p,sp)+" ⇄ 他 "+countBirds(t,sp)+"）");});});}
-else if(def.kind==="draw"){mk({},prefix+"抽 2 張三味線");}
-else if(def.kind==="reshuffle"){mk({},prefix+"場上所有鳥收回重洗重發（每人相同張數）");}
-/* reaction（拉門）與 mirror 本身不在此產生主動選項 */
+speciesOptions(t).forEach(function(sp){var c=countBirds(t,sp);
+mk({species:sp,n:c,targetId:t.seatId},
+"把 "+t.name+" 面前"+BIRDS[sp].name+" 全部×"+c+" 移到自己面前");});});}
+else if(def.kind==="draw"){mk({},"抽 2 張三味線");}
+else if(def.kind==="reshuffle"){
+if(p.birds.length>0)mk({},"把自己面前 "+p.birds.length+" 張鳥卡洗勻，從自己開始順時針輪流發給每位玩家");}
+/* reaction（拉門／鏡子）沒有主動效果，只能反應或不使用效果棄掉 */
 return out;}
 function legalPlays(G,p,cardIdx){
 var def=ITEM_BY_ID[p.hand[cardIdx]];if(!def||!p.alive)return[];
-if(def.kind==="reaction")return[];
-if(def.kind==="mirror"){
-var top=G.itemDiscard&&G.itemDiscard.length?G.itemDiscard[G.itemDiscard.length-1]:null;
-if(!top||top==="mirror"||top==="sliding")return[];
-return genOptions(G,p,ITEM_BY_ID[top],cardIdx,top);}
-return genOptions(G,p,def,cardIdx,null);}
+var out=def.kind==="reaction"?[]:genOptions(G,p,def,cardIdx);
+/* 打出三味線可不使用效果，等於棄牌 */
+out.push({cardIdx:cardIdx,species:null,species2:null,n:0,n2:0,birdN:0,
+targetId:null,discard:true,label:"不使用效果棄掉"});
+return out;}
 function samePlay(a,b){return a.species===(b.species||null)&&a.species2===(b.species2||null)&&
 (a.n||0)===(b.n||0)&&(a.n2||0)===(b.n2||0)&&(a.birdN||0)===(b.birdN||0)&&
-a.targetId===(b.targetId||null)&&a.copyId===(b.copyId||null);}
+a.targetId===(b.targetId||null)&&!!a.discard===!!b.discard;}
 function killBirds(G,p,sp,n){var removed=removeBirds(p,sp,n);
 if(removed>0)G.birdDiscard.push({sp:sp,n:removed});return removed;}
-function executeEffect(G,p,def,play){
+function executeEffect(G,p,def,play,headOverride){
 var t=play.targetId?playerById(G,play.targetId):null;
-var head=p.name+" 打出";
+var head=headOverride||(p.name+" 打出【"+def.name+"】");
 if(def.kind==="killPebble"){
 var k1=killBirds(G,p,play.species,play.n);
 var k2=play.species2?killBirds(G,p,play.species2,play.n2):0;
-log(G,head+"，撲殺 "+BIRDS[play.species].name+"×"+k1+
+log(G,head+"，移除 "+BIRDS[play.species].name+"×"+k1+
 (play.species2?"＋"+BIRDS[play.species2].name+"×"+k2:"")+"。");}
 else if(def.kind==="killOne"){killBirds(G,p,play.species,1);
-log(G,head+"，撲殺 "+BIRDS[play.species].name+"×1。");}
+log(G,head+"，移除 "+BIRDS[play.species].name+"×1（無視蝙蝠嘲諷）。");}
 else if(def.kind==="killSpecies"){
 var cards=extractBirdCards(p,play.species);
 var total=cards.reduce(function(s,b){return s+b.n;},0);
 G.birdDiscard=G.birdDiscard.concat(cards);
-log(G,head+"，撲殺 "+BIRDS[play.species].name+" 全部×"+total+"。");}
-else if(def.kind==="killFlip"){
-var r=flipBirdCard(G);
-if(!r.card){log(G,head+"，鳥牌堆已空，沒有翻到鳥。");}
-else{G.birdDiscard.push(r.card);
-if(countBirds(p,"bat")>0&&r.card.sp!=="bat")
-log(G,head+"，翻到 "+birdLabel(r.card)+"，但蝙蝠嘲諷擋下了撲殺。");
-else{var cs=extractBirdCards(p,r.card.sp);
-var tot=cs.reduce(function(s,b){return s+b.n;},0);
-G.birdDiscard=G.birdDiscard.concat(cs);
-log(G,head+"，翻到 "+birdLabel(r.card)+"，撲殺自己面前"+BIRDS[r.card.sp].name+" 全部×"+tot+"。");}}}
+log(G,head+"，移除自己面前"+BIRDS[play.species].name+" 全部×"+total+"。");}
+else if(def.kind==="killOtherSpecies"&&t){
+var ocards=extractBirdCards(t,play.species);
+var ototal=ocards.reduce(function(s,b){return s+b.n;},0);
+G.birdDiscard=G.birdDiscard.concat(ocards);
+log(G,head+"，移除 "+t.name+" 面前"+BIRDS[play.species].name+" 全部×"+ototal+"。");}
 else if(def.kind==="moveBirds"&&t){
 var m1=removeBirds(p,play.species,play.n);
 if(m1>0)t.birds.push({sp:play.species,n:m1});
@@ -422,124 +425,147 @@ log(G,head+"，把 "+BIRDS[play.species].name+"×"+m1+
 else if(def.kind==="moveCard"&&t){
 var idx=-1;
 for(var i=0;i<p.birds.length;i++)
-if(p.birds[i].sp===play.species&&p.birds[i].n===play.birdN){idx=i;break;}
+if(p.birds[i].sp==="crow"&&p.birds[i].n===play.birdN){idx=i;break;}
 if(idx>=0){var card=p.birds.splice(idx,1)[0];t.birds.push(card);
-log(G,head+"，把鳥卡 "+birdLabel(card)+" 移到 "+t.name+" 面前。");}}
+log(G,head+"，把烏鴉牌 "+birdLabel(card)+" 移到 "+t.name+" 面前。");}
+else log(G,head+"，自己面前已沒有該烏鴉牌，效果落空。");}
 else if(def.kind==="whistle"&&t){
 var res=drawBirds(G,t,2);
-log(G,head+"，翻 2 張鳥卡放到 "+t.name+" 面前："+
+log(G,head+"，抽 2 張鳥卡放到 "+t.name+" 面前："+
 res.got.map(birdLabel).join("、")+(res.bells?"（鐘 ×"+res.bells+"）":"")+"。");}
 else if(def.kind==="steal"&&t){
-if(t.hand.length){var si=Math.floor(Math.random()*t.hand.length);
+if(t.seatId===p.seatId)log(G,head+"，偷到自己頭上，沒有發生任何事。");
+else if(t.hand.length){var si=Math.floor(Math.random()*t.hand.length);
 p.hand.push(t.hand.splice(si,1)[0]);
 log(G,head+"，隨機偷了 "+t.name+" 1 張手牌。");}
 else log(G,head+"，但 "+t.name+" 沒有手牌可偷。");}
-else if(def.kind==="swapAll"&&t){var tmp=p.birds;p.birds=t.birds;t.birds=tmp;
-log(G,head+"，與 "+t.name+" 交換面前全部的鳥。");}
-else if(def.kind==="swapSpecies"&&t){
-var mine=extractBirdCards(p,play.species),theirs=extractBirdCards(t,play.species);
-p.birds=p.birds.concat(theirs);t.birds=t.birds.concat(mine);
-log(G,head+"，與 "+t.name+" 互換"+BIRDS[play.species].name+"全部。");}
+else if(def.kind==="swapAll"&&t){
+if(t.seatId===p.seatId)log(G,head+"，與自己交換，沒有發生任何事。");
+else{var tmp=p.birds;p.birds=t.birds;t.birds=tmp;
+log(G,head+"，與 "+t.name+" 交換面前全部的鳥。");}}
+else if(def.kind==="takeSpecies"&&t){
+if(t.seatId===p.seatId)log(G,head+"，把自己面前的鳥移到自己面前，沒有發生任何事。");
+else{var taken=extractBirdCards(t,play.species);
+var takenTotal=taken.reduce(function(s,b){return s+b.n;},0);
+p.birds=p.birds.concat(taken);
+log(G,head+"，把 "+t.name+" 面前"+BIRDS[play.species].name+" 全部×"+takenTotal+" 移到自己面前。");}}
 else if(def.kind==="draw"){drawItems(G,p,2);
 log(G,head+"，抽 2 張三味線。");}
 else if(def.kind==="reshuffle"){
-var ps=alive(G),counts=ps.map(function(x){return x.birds.length;});
-var pool=[];ps.forEach(function(x){pool=pool.concat(x.birds);x.birds=[];});
-shuffle(pool);var at=0;
-ps.forEach(function(x,i){x.birds=pool.slice(at,at+counts[i]);at+=counts[i];});
-log(G,head+"，場上所有鳥收回重洗，每人重發相同張數鳥卡。");}}
-function executeBounce(G,attacker,target,def,play){
-/* 鏡反彈（簡化假設）：效果方向反轉，能反轉多少算多少；對稱交換被反彈則取消 */
-var head=target.name+" 用反彈";
-if(def.kind==="moveBirds"){
-var want=play.n+(play.n2||0),moved=[],got=0;
-[[play.species,play.n],[play.species2,play.n2||0]].forEach(function(pair){
-if(!pair[0]||!pair[1])return;
-var m=removeBirds(target,pair[0],pair[1]);
-if(m>0){attacker.birds.push({sp:pair[0],n:m});moved.push(BIRDS[pair[0]].name+"×"+m);got+=m;}});
-/* 目標沒有同種鳥時，改移其他鳥補足隻數（危險的先移） */
-["owl","crow","chicken","uguisu","bat"].forEach(function(sp){
-if(got>=want)return;
-var m=removeBirds(target,sp,want-got);
-if(m>0){attacker.birds.push({sp:sp,n:m});moved.push(BIRDS[sp].name+"×"+m);got+=m;}});
-log(G,head+"，反而把 "+target.name+" 的 "+(moved.join("＋")||"（無鳥可移）")+
-" 移到 "+attacker.name+" 面前。");}
-else if(def.kind==="moveCard"){
-var card=null,idx=-1;
-for(var i=0;i<target.birds.length;i++)
-if(target.birds[i].sp===play.species){idx=i;break;}
-if(idx<0&&target.birds.length)idx=0;
-if(idx>=0){card=target.birds.splice(idx,1)[0];attacker.birds.push(card);
-log(G,head+"，反而把 "+target.name+" 的鳥卡 "+birdLabel(card)+" 移到 "+attacker.name+" 面前。");}
-else log(G,head+"，"+target.name+" 面前沒有鳥卡，效果取消。");}
-else if(def.kind==="whistle"){
-var res=drawBirds(G,attacker,2);
-log(G,head+"，反而翻 2 張鳥卡放到 "+attacker.name+" 面前："+
-res.got.map(birdLabel).join("、")+(res.bells?"（鐘 ×"+res.bells+"）":"")+"。");}
-else if(def.kind==="steal"){
-if(attacker.hand.length){var si=Math.floor(Math.random()*attacker.hand.length);
-target.hand.push(attacker.hand.splice(si,1)[0]);
-log(G,head+"，反而隨機偷了 "+attacker.name+" 1 張手牌。");}
-else log(G,head+"，"+attacker.name+" 沒有手牌，效果取消。");}
-else log(G,head+"，交換效果被反彈取消。");}
+/* 夜鷹：只洗自己面前的鳥卡，從自己開始順時針輪流發給每位存活玩家 1 張直到發完 */
+var pool=shuffle(p.birds.slice());p.birds=[];
+var order=[],start=G.players.indexOf(p);
+for(var s=0;s<G.players.length;s++){
+var q=G.players[(start+s)%G.players.length];
+if(q.alive)order.push(q);}
+var got={};
+pool.forEach(function(card,i){
+var recv=order[i%order.length];
+recv.birds.push(card);
+got[recv.seatId]=(got[recv.seatId]||0)+1;});
+log(G,head+"，把自己面前 "+pool.length+" 張鳥卡面朝下洗勻，從自己開始順時針輪流發出再翻開（"+
+order.map(function(q){return q.name+" 得 "+(got[q.seatId]||0)+" 張";}).join("、")+"）。");}}
+function executeBounce(G,attacker,target,def,play,bounceId){
+/* 鏡子反彈：效果改為對任意 1 人結算（由反應者指定，可指定使用者本人） */
+var chosen=bounceId?playerById(G,bounceId):null;
+if(!chosen||!chosen.alive||chosen.seatId===target.seatId)chosen=attacker;
+var newPlay={cardIdx:play.cardIdx,species:play.species,species2:play.species2,
+n:play.n,n2:play.n2,birdN:play.birdN,targetId:chosen.seatId,discard:false,
+label:play.label};
+/* 指定鳥種的效果改對新人結算時，蝙蝠嘲諷以新人面前的鳥為準 */
+if(def.kind==="killOtherSpecies"||def.kind==="takeSpecies"){
+if(countBirds(chosen,"bat")>0)newPlay.species="bat";
+else if(countBirds(chosen,newPlay.species)===0){
+log(G,target.name+" 用【鏡子】把【"+def.name+"】反彈給 "+chosen.name+
+"，但 "+chosen.name+" 面前沒有"+BIRDS[newPlay.species].name+"，效果落空。");
+return;}}
+executeEffect(G,attacker,def,newPlay,
+target.name+" 用【鏡子】把【"+def.name+"】反彈給 "+chosen.name);}
 var pendingTimer=null;
 function clearPending(){if(pendingTimer){clearInterval(pendingTimer);pendingTimer=null;}
 if(host)host.pending=null;}
-function botReactChoice(G,target,def){
-var diff=G.settings.botDifficulty;
-var prob={easy:0.25,medium:0.55,hard:0.8,expert:0.95}[diff]||0.55;
-if(dangerReasons(G,target).length)prob=Math.min(1,prob+0.2);
-if(Math.random()>prob)return "none";
+function botBounceTarget(G,attacker,target,def){
+/* 鏡子反彈給誰：把鳥塞給最危險的人；偷／拿改回使用者本人等於落空；
+   陷阱網優先打掉別人的蝙蝠護盾 */
+var others=alive(G).filter(function(x){return x.seatId!==target.seatId;});
+if(!others.length)return attacker.seatId;
+if(def.kind==="moveBirds"||def.kind==="moveCard"||def.kind==="whistle"||def.kind==="swapAll"){
+var best=others[0];
+others.forEach(function(x){if(dangerScore(G,x)>dangerScore(G,best))best=x;});
+return best.seatId;}
+if(def.kind==="killOtherSpecies"){
+var batHolder=others.filter(function(x){return countBirds(x,"bat")>0;})[0];
+return (batHolder||attacker).seatId;}
+return attacker.seatId; /* steal／takeSpecies 反彈回使用者本人，效果落空 */}
+function botReactChoice(G,attacker,target,def,play){
+var none={choice:"none",bounceId:null};
 var hasSliding=target.hand.indexOf("sliding")>=0;
 var hasMirror=target.hand.indexOf("mirror")>=0;
-var bounceGood=["moveBirds","moveCard","whistle","steal"].indexOf(def.kind)>=0;
-if(bounceGood&&hasMirror)return "mirror";
-if(hasSliding)return "sliding";
-if(hasMirror)return "mirror";
-return "none";}
-function resolvePending(choice){
+if(!hasSliding&&!hasMirror)return none;
+/* 陷阱網移除危險鳥、撥拿走危險鳥，對被指定者其實有利，不反應（蝙蝠護盾除外） */
+var helpsTarget=(def.kind==="killOtherSpecies"||def.kind==="takeSpecies")&&
+play&&play.species!=="bat";
+var diff=G.settings.botDifficulty;
+if(helpsTarget){
+if(hasMirror&&(diff==="hard"||diff==="expert")&&Math.random()<0.5)
+return{choice:"mirror",bounceId:botBounceTarget(G,attacker,target,def)};
+return none;}
+var prob={easy:0.25,medium:0.55,hard:0.8,expert:0.95}[diff]||0.55;
+if(dangerReasons(G,target).length)prob=Math.min(1,prob+0.2);
+if(Math.random()>prob)return none;
+if(hasMirror&&(diff==="hard"||diff==="expert"||!hasSliding||Math.random()<0.5))
+return{choice:"mirror",bounceId:botBounceTarget(G,attacker,target,def)};
+if(hasSliding)return{choice:"sliding",bounceId:null};
+return{choice:"mirror",bounceId:botBounceTarget(G,attacker,target,def)};}
+function resolveReaction(G,attacker,target,def,play,choice,bounceId){
+if(choice==="sliding"&&removeHandCard(target,"sliding")){
+G.itemDiscard.push("sliding");
+if(def.kind==="whistle"){
+/* 吹口哨被拉門取消：抽出的鳥改放使用者面前 */
+var res=drawBirds(G,attacker,2);
+log(G,target.name+" 拉上【拉門】取消【吹口哨】，抽出的鳥改放 "+attacker.name+" 面前："+
+res.got.map(birdLabel).join("、")+(res.bells?"（鐘 ×"+res.bells+"）":"")+"。");}
+else log(G,target.name+" 拉上【拉門】，取消了【"+def.name+"】。");}
+else if(choice==="mirror"&&removeHandCard(target,"mirror")){
+G.itemDiscard.push("mirror");
+executeBounce(G,attacker,target,def,play,bounceId);}
+else executeEffect(G,attacker,def,play);}
+function resolvePending(choice,bounceId){
 var G=host;if(!G||!G.pending)return;
 var pend=G.pending;clearPending();
 var attacker=playerById(G,pend.attackerId),target=playerById(G,pend.targetId);
 var def=ITEM_BY_ID[pend.defId];
-if(attacker&&target&&def){
-if(choice==="sliding"&&removeHandCard(target,"sliding")){
-G.itemDiscard.push("sliding");
-log(G,target.name+" 拉上，取消了。");}
-else if(choice==="mirror"&&removeHandCard(target,"mirror")){
-G.itemDiscard.push("mirror");
-executeBounce(G,attacker,target,def,pend.play);}
-else executeEffect(G,attacker,def,pend.play);}
+if(attacker&&target&&def)
+resolveReaction(G,attacker,target,def,pend.play,choice,bounceId);
 broadcast();scheduleBots();}
 function autoReactPending(){
 var G=host;if(!G||!G.pending)return;
+var attacker=playerById(G,G.pending.attackerId);
 var target=playerById(G,G.pending.targetId);
 var def=ITEM_BY_ID[G.pending.defId];
-resolvePending(target&&def?botReactChoice(G,target,def):"none");}
+var r=(attacker&&target&&def)?botReactChoice(G,attacker,target,def,G.pending.play)
+:{choice:"none",bounceId:null};
+resolvePending(r.choice,r.bounceId);}
 function applyPlay(G,p,play){
 var def=ITEM_BY_ID[p.hand[play.cardIdx]];if(!def)return false;
 var legal=legalPlays(G,p,play.cardIdx).filter(function(x){return samePlay(x,play);})[0];
 if(!legal)return false;
 p.hand.splice(play.cardIdx,1);G.itemDiscard.push(def.id);
 G.turnPlays=(G.turnPlays||0)+1;
-var effDef=play.copyId?ITEM_BY_ID[play.copyId]:def;
+if(legal.discard){
+log(G,p.name+" 打出【"+def.name+"】，不使用效果棄掉。");
+return true;}
 var t=play.targetId?playerById(G,play.targetId):null;
-if(effDef.neg&&t&&t.alive&&
+/* 指定另一位玩家的效果（夜鷹免疫，不在此列）可被拉門取消／鏡子反彈 */
+if(def.neg&&t&&t.alive&&
 (t.hand.indexOf("sliding")>=0||t.hand.indexOf("mirror")>=0)){
 if(botLike(t)){
-var choice=botReactChoice(G,t,effDef);
-if(choice==="sliding"&&removeHandCard(t,"sliding")){
-G.itemDiscard.push("sliding");
-log(G,p.name+" 對 "+t.name+" 打出，"+t.name+" 拉上取消了。");}
-else if(choice==="mirror"&&removeHandCard(t,"mirror")){
-G.itemDiscard.push("mirror");
-log(G,p.name+" 對 "+t.name+" 打出。");
-executeBounce(G,p,t,effDef,legal);}
-else executeEffect(G,p,effDef,legal);
+var r=botReactChoice(G,p,t,def,legal);
+resolveReaction(G,p,t,def,legal,r.choice,r.bounceId);
 return true;}
-G.pending={attackerId:p.seatId,targetId:t.seatId,defId:effDef.id,
-defName:effDef.name,label:legal.label,play:legal,left:15};
-log(G,p.name+" 對 "+t.name+" 打出，等待 "+t.name+" 反應（拉門／鏡，15 秒）。");
+G.pending={attackerId:p.seatId,targetId:t.seatId,defId:def.id,
+defName:def.name,label:legal.label,play:legal,left:15};
+log(G,p.name+" 對 "+t.name+" 打出【"+def.name+"】，等待 "+t.name+" 反應（拉門／鏡子，15 秒）。");
 if(pendingTimer)clearInterval(pendingTimer);
 pendingTimer=setInterval(function(){
 if(!host||!host.pending){clearPending();return;}
@@ -547,9 +573,10 @@ host.pending.left--;
 if(host.pending.left<=0)resolvePending("none");
 else broadcast();},1000);
 return true;}
-executeEffect(G,p,effDef,legal);
+executeEffect(G,p,def,legal);
 return true;}
 function endTurn(G,p){
+/* 淘汰只在自己回合結束時判定：翻鐘推進時辰、別人回合結束都不淘汰其他人 */
 var reasons=dangerReasons(G,p);
 if(reasons.length){
 p.alive=false;
@@ -583,7 +610,8 @@ log(G,p.name+(p.ready?" 已準備。":" 取消準備。"));
 if(!p.ready)cancelCountdown();
 broadcast();maybeCountdown();return;}
 if(a.type==="react"&&G.pending&&G.pending.targetId===seatId){
-resolvePending(a.choice==="sliding"||a.choice==="mirror"?a.choice:"none");return;}
+resolvePending(a.choice==="sliding"||a.choice==="mirror"?a.choice:"none",
+a.bounceId||null);return;}
 if(a.type==="abort"&&isHost&&(G.phase==="play"||G.phase==="over")){
 botToken++;cancelCountdown();clearPending();
 G.phase="lobby";G.step="settings";G.winner=null;G.winText="";
@@ -598,7 +626,7 @@ if(!cur||cur.seatId!==seatId||!p.alive)return;
 if(a.type==="draw"&&G.stage==="draw"){doDrawPhase(G,p);broadcast();scheduleBots();return;}
 if(a.type==="play"&&G.stage==="play"){
 if(applyPlay(G,p,{cardIdx:a.cardIdx,species:a.species||null,species2:a.species2||null,
-n:a.n||0,n2:a.n2||0,birdN:a.birdN||0,targetId:a.targetId||null,copyId:a.copyId||null}))
+n:a.n||0,n2:a.n2||0,birdN:a.birdN||0,targetId:a.targetId||null,discard:!!a.discard}))
 broadcast();
 return;}
 if(a.type==="endTurn"&&G.stage==="play"){endTurn(G,p);return;}}
@@ -622,24 +650,31 @@ if(G.stage==="draw"){doDrawPhase(G,p);broadcast();scheduleBots();return;}
 if((G.turnPlays||0)>=14){endTurn(G,p);return;} /* 防止唱歌連鎖無限出牌 */
 var diff=G.settings.botDifficulty;
 var plays=[];
-p.hand.forEach(function(_,idx){plays=plays.concat(legalPlays(G,p,idx));});
+p.hand.forEach(function(_,idx){
+plays=plays.concat(legalPlays(G,p,idx).filter(function(pl){return!pl.discard;}));});
 var base=dangerScore(G,p);
 var best=null,bestGain=0.01;
 plays.forEach(function(pl){
 var snapshot=JSON.stringify(G.players.map(function(x){return x.birds;}));
 var handSnap=JSON.stringify(G.players.map(function(x){return x.hand;}));
 var discSnap=G.itemDiscard.length;
-var effDef=pl.copyId?ITEM_BY_ID[pl.copyId]:ITEM_BY_ID[p.hand[pl.cardIdx]];
+var effDef=ITEM_BY_ID[p.hand[pl.cardIdx]];
+var t=pl.targetId?playerById(G,pl.targetId):null;
+var targetBase=t?dangerScore(G,t):0;
 applyPlaySilent(G,p,pl);
 var gain=base-dangerScore(G,p);
-/* 不偷看牌堆／手牌的期望值估計 */
-if(effDef){
+if(pl.discard)gain=-1; /* 機器人不主動棄牌，保留反應牌 */
+else if(effDef){
+ /* 不偷看牌堆／手牌的期望值估計 */
  if(effDef.kind==="draw")gain+=2.2;
  else if(effDef.kind==="steal")gain+=1.6;
- else if(effDef.kind==="killFlip")gain+=base*0.3+0.3;}
-var t=pl.targetId?playerById(G,pl.targetId):null;
-if(t&&(diff==="hard"||diff==="expert"))gain+=dangerScore(G,t)*0.25;
-if(diff==="expert"&&dangerReasons(G,p).length===0)gain+=2;
+ else if(effDef.kind==="killOtherSpecies"){
+  /* 陷阱網移除別人危險鳥等於幫對手；只有打掉蝙蝠護盾才有價值 */
+  gain+=pl.species==="bat"?0.9:-(targetBase-dangerScore(G,t))*0.6-0.5;}
+ else if(effDef.kind==="takeSpecies"&&pl.species==="bat")gain+=0.9; /* 拿蝙蝠當護盾 */}
+if(t&&!pl.discard&&effDef&&effDef.kind!=="killOtherSpecies"&&
+(diff==="hard"||diff==="expert"))gain+=dangerScore(G,t)*0.25;
+if(diff==="expert"&&dangerReasons(G,p).length===0&&!pl.discard)gain+=2;
 var birdsArr=JSON.parse(snapshot),handsArr=JSON.parse(handSnap);
 G.players.forEach(function(x,i){x.birds=birdsArr[i];x.hand=handsArr[i];});
 G.itemDiscard.length=discSnap;
@@ -652,15 +687,16 @@ if(best&&(mustAct||bestGain>(diff==="easy"?6:0.6)||Math.random()<(diff==="easy"?
 applyPlay(G,p,best);broadcast();scheduleBots();return;}
 endTurn(G,p);}
 function applyPlaySilent(G,p,play){
-/* 模擬不擾動牌堆、不偷看隱藏資訊：口笛以烏鴉×2 近似、霞網／唱歌／剪刀以期望值計（見 botStep） */
-var srcDef=ITEM_BY_ID[p.hand[play.cardIdx]];if(!srcDef)return;
-var def=play.copyId?ITEM_BY_ID[play.copyId]:srcDef;
-p.hand.splice(play.cardIdx,1);G.itemDiscard.push(srcDef.id);
+/* 模擬不擾動牌堆、不偷看隱藏資訊：吹口哨以烏鴉×2 近似、唱歌／剪刀以期望值計（見 botStep） */
+var def=ITEM_BY_ID[p.hand[play.cardIdx]];if(!def)return;
+p.hand.splice(play.cardIdx,1);G.itemDiscard.push(def.id);
+if(play.discard)return;
 var t=play.targetId?playerById(G,play.targetId):null;
 if(def.kind==="killPebble"){removeBirds(p,play.species,play.n);
  if(play.species2)removeBirds(p,play.species2,play.n2);}
 else if(def.kind==="killOne")removeBirds(p,play.species,1);
 else if(def.kind==="killSpecies")extractBirdCards(p,play.species);
+else if(def.kind==="killOtherSpecies"&&t)extractBirdCards(t,play.species);
 else if(def.kind==="moveBirds"&&t){
  var m1=removeBirds(p,play.species,play.n);
  if(m1>0)t.birds.push({sp:play.species,n:m1});
@@ -671,15 +707,17 @@ else if(def.kind==="moveCard"&&t){
   if(p.birds[i].sp===play.species&&p.birds[i].n===play.birdN){
    t.birds.push(p.birds.splice(i,1)[0]);break;}}
 else if(def.kind==="whistle"&&t)t.birds.push({sp:"crow",n:2});
-else if(def.kind==="swapSpecies"&&t){
- var mine=extractBirdCards(p,play.species),theirs=extractBirdCards(t,play.species);
- p.birds=p.birds.concat(theirs);t.birds=t.birds.concat(mine);}
+else if(def.kind==="takeSpecies"&&t){
+ p.birds=p.birds.concat(extractBirdCards(t,play.species));}
 else if(def.kind==="swapAll"&&t){var tmp=p.birds;p.birds=t.birds;t.birds=tmp;}
 else if(def.kind==="reshuffle"){
- var ps=alive(G),counts=ps.map(function(x){return x.birds.length;});
- var pool=[];ps.forEach(function(x){pool=pool.concat(x.birds);x.birds=[];});
- shuffle(pool);var at=0;
- ps.forEach(function(x,i){x.birds=pool.slice(at,at+counts[i]);at+=counts[i];});}}
+ /* 夜鷹模擬：只洗自己面前的鳥卡，從自己開始順時針輪流發 */
+ var pool=shuffle(p.birds.slice());p.birds=[];
+ var order=[],start=G.players.indexOf(p);
+ for(var s=0;s<G.players.length;s++){
+  var q=G.players[(start+s)%G.players.length];
+  if(q.alive)order.push(q);}
+ pool.forEach(function(card,i){order[i%order.length].birds.push(card);});}}
 </script>
 <script>
 "use strict";
@@ -687,20 +725,25 @@ else if(def.kind==="reshuffle"){
 function birdIcon(sp,size){var b=BIRDS[sp];
  return '<span class="bic" style="background:'+b.color+(size?';width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*0.5)+'px':'')+'">'+b.kanji+'</span>';}
 function rulesHTML(){
+var itemRows=ITEM_DEFS.map(function(d){
+return '<tr><td style="white-space:nowrap"><b>'+d.name+'</b> ×'+d.count+'</td>'+
+'<td style="text-align:left">'+d.eff+'</td></tr>';}).join("");
 return '<details class="rules card"><summary>遊戲規則（點開）</summary>'+
-'<p>「三千世界鴉殺盡，與君共寢到天明。」玩家是想多留一刻的詩人，用三味線道具撲殺或移走面前的鳥，別讓牠們在當前時辰啼叫。最後未被淘汰的人獲勝。</p>'+
+'<p>「三千世界鴉殺盡，與君共寢到天明。」玩家是想多留一刻的詩人，用三味線道具移除或移走面前的鳥，別讓牠們在當前時辰啼叫。最後未被淘汰的人獲勝。</p>'+
 '<p><b>設置：</b>時辰依丑→寅→卯→辰，丑時開始。每人發 2 張三味線（手牌隱藏）、翻 3 張鳥卡面朝上放在面前；剩下的鳥卡分成兩疊，各洗入 1 張鐘後疊成鳥牌堆。烏鴉卡一張可有 1–3 隻烏鴉，其餘鳥每張 1 隻；啼叫以面前隻數加總判定。</p>'+
-'<p><b>回合（順時針）：</b>① 抽 2 張三味線，並從鳥牌堆翻 3 張鳥卡放到自己面前（翻到鐘，時辰前進一階、繼續補翻；已是辰時則不再前進）。② 打出任意數量三味線道具。③ 結束時檢查：任一鳥種隻數達到（≥）當前時辰啼叫門檻，強制歸宅出局：將所有三味線卡和面前的鳥類卡面朝上放回對應棄牌堆並退出遊戲，由左手邊玩家開始他的回合。只剩一人時該玩家獲勝。</p>'+
-'<p><b>蝙蝠嘲諷：</b>蝙蝠永遠不啼叫，但面前有蝙蝠時，撲殺類道具只能先對蝙蝠使用，殺完蝙蝠才能殺其他鳥；只有可殺任意 1 隻並無視嘲諷。撲殺不必一次殺盡（石礫最多 3 隻），但殺該種全部。</p>'+
+'<p><b>回合（順時針）：</b>① 抽 2 張三味線，並從鳥牌堆翻 3 張鳥卡放到自己面前（翻到鐘，時辰前進一階、繼續補翻；已是辰時則不再前進）。② 打出任意數量三味線道具，也可以打出但不使用效果（等於棄牌）。③ <b>自己回合結束時才判定淘汰</b>：檢查自己面前任一鳥種隻數是否達到（≥）當前時辰啼叫門檻，達到就強制歸宅出局，將所有三味線卡和面前的鳥卡放回對應棄牌堆並退出遊戲，由下一位玩家開始他的回合。只剩一人時該玩家獲勝。</p>'+
+'<p><b>時辰與判定時機：</b>翻到鐘、時辰前進的當下<b>不立即淘汰任何人</b>；即使門檻降低後面前鳥數已達標，也要等輪到自己、自己回合結束檢查時才判定。別人回合結束時，也只檢查他自己面前。</p>'+
 '<table><tr><th>時辰</th><th>烏鴉</th><th>公雞</th><th>黃鶯</th><th>梟</th><th>蝙蝠</th></tr>'+
 '<tr><td>丑時（2:00 a.m.）</td><td>8 隻</td><td>—</td><td>—</td><td>1 隻</td><td>永不啼叫</td></tr>'+
 '<tr><td>寅時（4:00 a.m.）</td><td>5 隻</td><td>—</td><td>—</td><td>1 隻</td><td>永不啼叫</td></tr>'+
 '<tr><td>卯時（6:00 a.m.）</td><td>3 隻</td><td>2 隻</td><td>—</td><td>1 隻</td><td>永不啼叫</td></tr>'+
 '<tr><td>辰時（8:00 a.m.）</td><td>3 隻</td><td>1 隻</td><td>1 隻</td><td>1 隻</td><td>永不啼叫</td></tr></table>'+
-'<p><b>道具牌：</b>石礫＝撲殺最多 3 隻、可含 2 種（依卡面照片）；吹矢＝殺任意 1 隻、無視蝙蝠嘲諷；投網＝殺選定 1 種全部；霞網＝翻鳥堆頂 1 張，殺自己面前該種全部；水鉄砲＝移動最多 2 隻鳥給另一位玩家；案山子＝移動 1 張鳥卡給他人；口笛＝從鳥堆翻 2 張鳥卡放到另一位玩家面前；剪刀＝隨機偷 1 張手牌；部屋替＝與另一人交換面前全部的鳥；撥＝與另一人互換同 1 種鳥全部；唱歌＝抽 2 張三味線；夜鶯＝場上所有鳥收回重洗、每人重發相同張數；鏡＝複製棄牌堆頂道具效果；拉門＝取消別人對你的負面道具。</p>'+
-'<p><b>負面道具與反應：</b>把鳥移給他人（水鉄砲／案山子）、口笛、剪刀、部屋替、撥發動時，若目標持有或，可在 15 秒內反應：拉門取消該效果，鏡把效果反彈回發動者（逾時視為不反應，效果照常結算）。</p>'+
-'<p class="note">網頁版假設（來源未明說處）：支援 2–4 人；時辰前進當下不立即淘汰，輪到該玩家回合結束檢查時才判定；牌堆抽完將棄牌堆洗回；夜鶯重發張數與原來相同；霞網翻到鐘先推進時辰再補翻一張；鏡反彈為方向反轉的簡化（對稱交換被反彈則取消）；各道具張數與鳥卡組成來源未列，依網頁版設計（烏鴉卡 12 張：1隻×5、2隻×4、3隻×3；公雞6、黃鶯5、蝙蝠6、梟4、鐘2）。啼叫門檻依規則書照片為丑時8隻烏鴉、寅時5隻烏鴉、卯時3隻烏鴉或2隻公雞、辰時3隻烏鴉、1隻公雞或1隻黃鶯。</p>'+
-'<p class="note">規則來源：<a href="https://boardgamegeek.com/thread/1721583/san-qian-shi-jie-wu-ya-sha-review-in-chinese-by-bg" target="_blank" rel="noopener">BGG 中文評介</a>、<a href="https://share.google/UCknZk5881SNeSLyL" target="_blank" rel="noopener">joli1n76 部落格（含卡牌照片）</a>、<a href="https://share.google/QQSyq65tBkHR721sy" target="_blank" rel="noopener">狐狸姊姊部落格</a>、<a href="https://punchboardgame.pixnet.net/blog/posts/9459339889" target="_blank" rel="noopener">龐奇桌遊部落格</a>、<a href="https://youtu.be/mNyvgd1etpo?si=OikubUcsTstR2kxJ" target="_blank" rel="noopener">介紹影片</a></p>'+
+'<p><b>蝙蝠嘲諷：</b>蝙蝠永遠不啼叫。指定鳥類的效果須優先指定蝙蝠：面前有蝙蝠時，石礫／水鐵砲的組合須先包含蝙蝠，投網／陷阱網／撥只能先選蝙蝠，稻草人不能指定烏鴉牌；只有吹箭明言無視嘲諷，可任意移除 1 隻。</p>'+
+'<p><b>三味線牌一覽（共 30 張、14 種）：</b></p>'+
+'<table><tr><th>牌名・張數</th><th>效果</th></tr>'+itemRows+'</table>'+
+'<p><b>反應（拉門／鏡子）：</b>別人對你使用指定玩家的三味線（水鐵砲、稻草人、陷阱網、剪刀、撥、換房間、吹口哨）時，若你持有拉門或鏡子，可在 15 秒內反應（逾時視為不反應，效果照常結算）：拉門取消該效果（吹口哨被取消時，抽出的鳥改放使用者面前）；鏡子把效果反彈給任意 1 人結算（可指定使用者本人）。夜鷹不受拉門／鏡子影響。鏡子在影片中未見主動複製棄牌堆的效果，網頁版只做反應反彈。</p>'+
+'<p class="note">網頁版假設（來源未明說處）：支援 2–4 人；牌堆抽完將棄牌堆洗回；鳥卡組成來源未列，依網頁版設計（烏鴉卡 12 張：1隻×5、2隻×4、3隻×3；公雞6、黃鶯5、蝙蝠6、梟4、鐘2）。啼叫門檻依規則書照片為丑時8隻烏鴉、寅時5隻烏鴉、卯時3隻烏鴉或2隻公雞、辰時3隻烏鴉、1隻公雞或1隻黃鶯。</p>'+
+'<p class="note">規則來源：<a href="https://youtu.be/w8tkUO4veig" target="_blank" rel="noopener">三味線牌調查影片</a>、<a href="https://boardgamegeek.com/thread/1721583/san-qian-shi-jie-wu-ya-sha-review-in-chinese-by-bg" target="_blank" rel="noopener">BGG 中文評介</a>、<a href="https://punchboardgame.pixnet.net/blog/posts/9459339889" target="_blank" rel="noopener">龐奇桌遊部落格</a>、<a href="https://youtu.be/mNyvgd1etpo?si=OikubUcsTstR2kxJ" target="_blank" rel="noopener">介紹影片</a></p>'+
 '</details>';}
 function segHTML(items,current,fn){
  return '<div class="seg">'+items.map(function(it){
@@ -834,7 +877,7 @@ function timeHTML(v){
   (t.chicken<99?'<br>雞 '+t.chicken+' 隻啼叫':"")+
   (t.uguisu<99?'<br>鶯 '+t.uguisu+' 隻啼叫':"")+
   '<br>梟 1 隻即啼叫・蝙蝠永不啼叫</div></div>';}).join("")+'</div>'+
- '<p class="note">鳥牌堆剩 '+v.birdDeckCount+' 張（含鐘）・三味線牌堆剩 '+v.itemDeckCount+' 張。翻到鐘，時辰前進一階。</p></div>';}
+ '<p class="note">鳥牌堆剩 '+v.birdDeckCount+' 張（含鐘）・三味線牌堆剩 '+v.itemDeckCount+' 張（共 30 張）。翻到鐘，時辰前進一階；翻鐘當下不淘汰任何人，每人等自己回合結束檢查面前鳥數才判定。</p></div>';}
 function seatHTML(v,p){
  var isTurn=v.turnSeatId===p.seatId&&v.phase==="play";
  var groups=BIRD_KEYS.map(function(sp){
@@ -851,6 +894,8 @@ function seatHTML(v,p){
  (p.isBot?'<span class="badge">機器人</span>':p.connected?"":'<span class="badge warn">斷線託管</span>')+
  (p.alive?(isTurn?'<span class="badge gold">行動中</span>':'<span class="badge ok">在室</span>')
         :'<span class="badge warn">歸宅</span>')+
+ (p.alive&&dangerReasons({timeIdx:v.timeIdx},p).length?
+  '<span class="badge warn">已達啼叫門檻・自己回合結束才判定</span>':"")+
  '<div class="note" style="margin-top:4px">三味線手牌 '+p.handCount+' 張・面前鳥卡 '+p.birds.length+' 張</div>'+
  '<div class="birds">'+(groups||'<span class="note">面前沒有鳥</span>')+'</div>'+
  (cards?'<div class="birds" style="min-height:0">'+cards+'</div>':"")+'</div>';}
@@ -858,7 +903,7 @@ function myLegalPlays(v,cardIdx){
  /* 以公開資訊在前端列出合法用法（手牌只有自己看得到） */
  var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
  if(!me)return[];
- var fakeG={timeIdx:v.timeIdx,players:v.players,itemDiscard:v.itemDiscardTop?[v.itemDiscardTop]:[]};
+ var fakeG={timeIdx:v.timeIdx,players:v.players};
  var fakeP={seatId:me.seatId,alive:me.alive,birds:me.birds,hand:v.myHand};
  return legalPlays(fakeG,fakeP,cardIdx);}
 function handHTML(v,myTurn){
@@ -866,20 +911,24 @@ function handHTML(v,myTurn){
  if(sel!=null&&sel>=v.myHand.length)sel=client.ui.selCard=null;
  var cards=v.myHand.map(function(id,idx){
   var def=ITEM_BY_ID[id];
-  var usable=myTurn&&v.stage==="play"&&myLegalPlays(v,idx).length>0;
-  return '<button type="button" class="icard'+(sel===idx?" sel":"")+(myTurn&&v.stage==="play"&&!usable?" dead":"")+
+  var hasEffect=myTurn&&v.stage==="play"&&
+   myLegalPlays(v,idx).some(function(pl){return!pl.discard;});
+  return '<button type="button" class="icard'+(sel===idx?" sel":"")+(myTurn&&v.stage==="play"&&!hasEffect?" dead":"")+
    '" onclick="uiSelCard('+idx+')"><span class="ik">三味線</span>'+
    '<span class="inm">'+def.name+'</span><span class="ief">'+def.eff+'</span>'+
-   '<span class="iuse">'+(myTurn&&v.stage==="play"?(usable?"點選使用":"目前用不了"):"")+'</span></button>';}).join("");
+   '<span class="iuse">'+(myTurn&&v.stage==="play"?(hasEffect?"點選使用":"只能不使用效果棄掉"):"")+'</span></button>';}).join("");
  var opts="";
  if(sel!=null&&myTurn&&v.stage==="play"){
   var plays=myLegalPlays(v,sel);
   var def2=ITEM_BY_ID[v.myHand[sel]];
+  var hasEffect2=plays.some(function(pl){return!pl.discard;});
   opts='<div style="margin-top:12px"><b>【'+def2.name+'】</b> '+
-   (plays.length?"選擇用法：":"目前沒有合法用法"+(def2.kind==="reaction"?"（拉門是反應牌，別人對你用負面道具時才能打出）":def2.kind==="mirror"?"（棄牌堆頂目前沒有可複製的道具）":"")+"。")+
+   (hasEffect2?"選擇用法：":
+    def2.kind==="reaction"?"這是反應牌，別人對你使用三味線時才能反應；自己回合只能不使用效果棄掉。":
+    "目前沒有合法的效果用法，可以不使用效果棄掉。")+
    '<div class="opts">'+plays.map(function(pl){
-     return '<button type="button" class="btn primary" onclick="uiPlayEncoded(\''+encodeURIComponent(JSON.stringify(pl))+'\')">'+esc(pl.label)+'</button>';}).join("")+
-   '<button type="button" class="btn" onclick="uiSelCard(null)">取消</button></div></div>';
+     return '<button type="button" class="btn'+(pl.discard?"":" primary")+'" onclick="uiPlayEncoded(\''+encodeURIComponent(JSON.stringify(pl))+'\')">'+esc(pl.label)+'</button>';}).join("")+
+   '<button type="button" class="btn" onclick="uiSelCard(null)">取消選擇</button></div></div>';
  }
  return '<div class="card"><h2>你的三味線（'+v.myHand.length+' 張，只有你看得到）</h2>'+
  (v.myHand.length?'<div class="hand">'+cards+'</div>':'<p class="note">手牌用完了。</p>')+opts+'</div>';}
@@ -888,8 +937,8 @@ function uiPlayEncoded(enc){
  client.ui.selCard=null;
  var pl=JSON.parse(decodeURIComponent(enc));
  sendAction({type:"play",cardIdx:pl.cardIdx,species:pl.species||null,species2:pl.species2||null,
-  n:pl.n||0,n2:pl.n2||0,birdN:pl.birdN||0,targetId:pl.targetId||null,copyId:pl.copyId||null});}
-function uiReact(choice){sendAction({type:"react",choice:choice});}
+  n:pl.n||0,n2:pl.n2||0,birdN:pl.birdN||0,targetId:pl.targetId||null,discard:!!pl.discard});}
+function uiReact(choice,bounceId){sendAction({type:"react",choice:choice,bounceId:bounceId||null});}
 function gameHTML(v){
  var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
  var cur=v.players.filter(function(p){return p.seatId===v.turnSeatId;})[0];
@@ -897,8 +946,8 @@ function gameHTML(v){
  var status="";
  if(v.phase==="over")status="對局結束";
  else if(!me||!me.alive)status="你已歸宅，觀戰中——等最後一人留下。";
- else if(v.pending&&v.pending.targetId===v.mySeatId)status="有人對你使用負面道具，請選擇是否反應（"+v.pending.left+" 秒）。";
- else if(v.pending)status="等待對方反應（拉門／鏡，剩 "+v.pending.left+" 秒）…";
+ else if(v.pending&&v.pending.targetId===v.mySeatId)status="有人對你使用三味線，請選擇是否反應（"+v.pending.left+" 秒）。";
+ else if(v.pending)status="等待對方反應（拉門／鏡子，剩 "+v.pending.left+" 秒）…";
  else if(myTurn)status=v.stage==="draw"?"輪到你：先抽牌（2 張三味線＋翻 3 張鳥卡）":"輪到你：打出任意數量三味線，處理完按結束回合檢查啼叫。";
  else status="等待 "+(cur?esc(cur.name):"")+" 行動…";
  var actions="";
@@ -920,7 +969,9 @@ function gameHTML(v){
   if(v.pending.targetId===v.mySeatId){
    pend+='<div class="opts">'+
     (v.myHand.indexOf("sliding")>=0?'<button type="button" class="btn primary" onclick="uiReact(\'sliding\')">拉門：取消效果</button>':"")+
-    (v.myHand.indexOf("mirror")>=0?'<button type="button" class="btn primary" onclick="uiReact(\'mirror\')">鏡：反彈效果</button>':"")+
+    (v.myHand.indexOf("mirror")>=0?v.players.filter(function(x){
+      return x.alive&&x.seatId!==v.mySeatId;}).map(function(x){
+      return '<button type="button" class="btn primary" onclick="uiReact(\'mirror\',\''+x.seatId+'\')">鏡子：反彈給 '+esc(x.name)+'</button>';}).join(""):"")+
     '<button type="button" class="btn" onclick="uiReact(\'none\')">不反應</button></div>';}
   pend+='</div>';}
  return bar+pend+win+timeHTML(v)+
