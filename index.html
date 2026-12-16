@@ -73,6 +73,35 @@ details.rules td,details.rules th{border:1px solid #47528c;padding:5px 12px;text
 .icard.ief{font-size:13.5px;line-height:1.55;flex:1}
 .icard.iuse{font-size:12px;font-weight:700}
 .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.picker{margin-top:14px;border:1px solid #55629e;border-radius:14px;padding:14px;background:#141a3c}
+.picker h3{margin:0 0 4px;font-size:17px;color:#f0e7c8}
+.pickgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;margin-top:10px}
+@media(max-width:640px){.pickgrid{grid-template-columns:minmax(0,1fr)}}
+.pickcol h4{margin:0 0 8px;font-size:13px;letter-spacing:.18em;color:#aeb6dd;font-weight:400}
+.pickrow{display:flex;align-items:center;gap:9px;padding:7px 8px;border:1px solid #39427a;border-radius:12px;margin-bottom:7px;background:#1a2044;min-width:0}
+.pickrow.picked{border-color:#e5c65c;background:#2a2a14}
+.pickrow.blocked{opacity:.55}
+.pickrow .pinfo{flex:1;min-width:0}
+.pickrow .pname{color:#f4edd2;font-size:16px}
+.pickrow .pnote{display:block;font-size:12px;color:#9aa3cc;margin-top:1px}
+.stepper{display:flex;align-items:center;gap:6px;flex:none}
+.stepbtn{width:42px;height:42px;border-radius:10px;border:1px solid #55629e;background:#232b57;color:#f2eedd;font-size:22px;line-height:1;padding:0}
+.stepbtn:disabled{opacity:.35;cursor:not-allowed}
+.stepnum{min-width:30px;text-align:center;font-size:21px;font-weight:800;color:#f4edd2}
+.stepmax{color:#9aa3cc;font-size:14px;min-width:30px}
+.targetlist{display:flex;flex-direction:column;gap:7px}
+.targetbtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid #47528c;background:#1a2044;color:#ece7d8;font-size:16px;min-width:0}
+.targetbtn .tinfo{flex:1;min-width:0}
+.targetbtn .tnote{display:block;font-size:12px;color:#9aa3cc;margin-top:1px}
+.targetbtn.on{background:linear-gradient(180deg,#d9b23a,#b98f1c);border-color:#e5c65c;color:#211a02;font-weight:800}
+.targetbtn.on .tnote{color:#5c4a08}
+.targetbtn:disabled{opacity:.4;cursor:not-allowed}
+.pickfoot{margin-top:12px;border-top:1px solid #39427a;padding-top:12px}
+.picksummary{font-size:16px;color:#f4edd2;line-height:1.55}
+.pickwarn{color:#ffb3bc;font-size:14px;margin-top:4px;line-height:1.55}
+.pickhint{color:#9aa3cc;font-size:13px;margin-top:4px;line-height:1.6}
+.pickactions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.pickactions .btn.primary{flex:1;min-width:200px}
 .log{max-height:220px;overflow:auto;font-size:13.5px;line-height:1.7;color:#c3c9e8}
 .log div{border-bottom:1px solid #262e5c;padding:3px 0}
 .modal{position:fixed;inset:0;background:#06081acc;display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
@@ -131,7 +160,7 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
 view:null,error:"",joining:false,solo:false,confirm:null,
 home:{name:"",code:"",total:4,bots:3,difficulty:"medium"},
-ui:{selCard:null}};
+ui:{selCard:null,pick:null}};
 var host=null,botTimer=null,countdownTimer=null,botToken=0;
 function log(G,m){G.log.unshift(m);if(G.log.length>140)G.log.length=140;}
 function playerById(G,id){for(var i=0;i<G.players.length;i++)if(G.players[i].seatId===id)return G.players[i];return null;}
@@ -175,7 +204,7 @@ s.bots=clamp(Math.round(s.bots)||0,0,Math.max(0,maxBots));
 if(G&&humans(G).length>s.total-s.bots)s.bots=Math.max(0,s.total-humans(G).length);
 return s;}
 function hostCreateRoom(name,settings,solo){
-client.mode="host";client.myName=name;client.error="";client.solo=!!solo;client.ui.selCard=null;
+client.mode="host";client.myName=name;client.error="";client.solo=!!solo;client.ui.selCard=null;client.ui.pick=null;
 host=newHostState(normalizeSettings(null,settings));
 host.players.push(makePlayer("s1",name,false));
 client.mySeatId="s1";log(host,name+" 建立了房間。");
@@ -823,7 +852,7 @@ function leaveAll(){
  botToken++;cancelCountdown();clearPending();
  if(client.peer){try{client.peer.destroy();}catch(e){}}
  client.mode=null;client.view=null;client.peer=null;client.hostConn=null;
- client.conns={};host=null;client.confirm=null;client.error="";client.ui.selCard=null;
+ client.conns={};host=null;client.confirm=null;client.error="";client.ui.selCard=null;client.ui.pick=null;
  render();}
 function askConfirm(text,fn){client.confirm={text:text,fn:fn};render();}
 function confirmYes(){var f=client.confirm&&client.confirm.fn;client.confirm=null;if(f)f();else render();}
@@ -910,7 +939,7 @@ function myLegalPlays(v,cardIdx){
  return legalPlays(fakeG,fakeP,cardIdx);}
 function handHTML(v,myTurn){
  var sel=client.ui.selCard;
- if(sel!=null&&sel>=v.myHand.length)sel=client.ui.selCard=null;
+ if(sel!=null&&sel>=v.myHand.length){sel=client.ui.selCard=null;client.ui.pick=null;}
  var cards=v.myHand.map(function(id,idx){
   var def=ITEM_BY_ID[id];
   var hasEffect=myTurn&&v.stage==="play"&&
@@ -920,26 +949,305 @@ function handHTML(v,myTurn){
    '<span class="inm">'+def.name+'</span><span class="ief">'+def.eff+'</span>'+
    '<span class="iuse">'+(myTurn&&v.stage==="play"?(hasEffect?"點選使用":"只能不使用效果棄掉"):"")+'</span></button>';}).join("");
  var opts="";
- if(sel!=null&&myTurn&&v.stage==="play"){
-  var plays=myLegalPlays(v,sel);
-  var def2=ITEM_BY_ID[v.myHand[sel]];
-  var hasEffect2=plays.some(function(pl){return!pl.discard;});
-  opts='<div style="margin-top:12px"><b>【'+def2.name+'】</b> '+
-   (hasEffect2?"選擇用法：":
-    def2.kind==="reaction"?"這是反應牌，別人對你使用三味線時才能反應；自己回合只能不使用效果棄掉。":
-    "目前沒有合法的效果用法，可以不使用效果棄掉。")+
-   '<div class="opts">'+plays.map(function(pl){
-     return '<button type="button" class="btn'+(pl.discard?"":" primary")+'" onclick="uiPlayEncoded(\''+encodeURIComponent(JSON.stringify(pl))+'\')">'+esc(pl.label)+'</button>';}).join("")+
-   '<button type="button" class="btn" onclick="uiSelCard(null)">取消選擇</button></div></div>';
- }
+ if(sel!=null&&myTurn&&v.stage==="play"&&!v.pending)opts=pickerHTML(v,sel);
  return '<div class="card"><h2>你的三味線（'+v.myHand.length+' 張，只有你看得到）</h2>'+
  (v.myHand.length?'<div class="hand">'+cards+'</div>':'<p class="note">手牌用完了。</p>')+opts+'</div>';}
-function uiSelCard(idx){client.ui.selCard=(client.ui.selCard===idx?null:idx);render();}
-function uiPlayEncoded(enc){
- client.ui.selCard=null;
- var pl=JSON.parse(decodeURIComponent(enc));
- sendAction({type:"play",cardIdx:pl.cardIdx,species:pl.species||null,species2:pl.species2||null,
-  n:pl.n||0,n2:pl.n2||0,birdN:pl.birdN||0,targetId:pl.targetId||null,discard:!!pl.discard});}
+function uiSelCard(idx){
+ if(idx==null||client.ui.selCard===idx){client.ui.selCard=null;client.ui.pick=null;}
+ else{client.ui.selCard=idx;client.ui.pick=null;}
+ render();}
+/* ---------- 選鳥／選人選擇器：左邊每種鳥用 － 數字 ＋，右邊選給誰 ---------- */
+function pickMode(def){
+ if(def.kind==="killPebble"||def.kind==="moveBirds")return"combo";
+ if(def.kind==="killOne")return"one";
+ if(def.kind==="killSpecies")return"speciesOwn";
+ if(def.kind==="killOtherSpecies"||def.kind==="takeSpecies")return"speciesOther";
+ if(def.kind==="moveCard")return"crowCard";
+ if(def.kind==="steal"||def.kind==="swapAll"||def.kind==="whistle")return"targetOnly";
+ if(def.kind==="reaction")return"reaction";
+ return"simple";}
+function emptyCounts(){var c={};BIRD_KEYS.forEach(function(sp){c[sp]=0;});return c;}
+function pickEntries(pick){
+ return BIRD_KEYS.filter(function(sp){return pick.counts[sp]>0;})
+  .map(function(sp){return{sp:sp,n:pick.counts[sp]};});}
+function ensurePick(v,sel,def,plays,me){
+ var pick=client.ui.pick;
+ if(!pick||pick.cardIdx!==sel||pick.cardId!==v.myHand[sel]){
+  pick={cardIdx:sel,cardId:v.myHand[sel],counts:emptyCounts(),birdN:0,targetId:null};
+  var first=plays.filter(function(pl){return!pl.discard;})[0];
+  if(first){
+   if(first.species)pick.counts[first.species]=first.n||0;
+   if(first.species2)pick.counts[first.species2]=first.n2||0;
+   pick.birdN=first.birdN||0;pick.targetId=first.targetId||null;}
+  client.ui.pick=pick;}
+ var mode=pickMode(def);
+ var target=v.players.filter(function(p){return p.seatId===pick.targetId;})[0];
+ if(pick.targetId&&(!target||!target.alive||target.seatId===me.seatId)){
+  pick.targetId=null;target=null;}
+ if(mode==="combo"||mode==="one"){
+  BIRD_KEYS.forEach(function(sp){
+   pick.counts[sp]=clamp(pick.counts[sp]||0,0,countBirds(me,sp));});}
+ else if(mode==="speciesOwn"||mode==="speciesOther"){
+  var source=mode==="speciesOwn"?me:target;
+  var chosen=pickEntries(pick)[0];
+  pick.counts=emptyCounts();
+  if(source&&chosen&&countBirds(source,chosen.sp)>0)
+   pick.counts[chosen.sp]=countBirds(source,chosen.sp);}
+ else if(mode==="crowCard"){
+  if(pick.birdN&&!me.birds.some(function(b){
+   return b.sp==="crow"&&b.n===pick.birdN;}))pick.birdN=0;}
+ return pick;}
+function pickContext(){
+ var v=client.view,sel=client.ui.selCard;
+ if(!v||sel==null||sel>=v.myHand.length)return null;
+ var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
+ if(!me)return null;
+ var def=ITEM_BY_ID[v.myHand[sel]],plays=myLegalPlays(v,sel);
+ return{v:v,sel:sel,me:me,def:def,plays:plays,
+  pick:ensurePick(v,sel,def,plays,me)};}
+function pickBuildPlay(sel,def,pick){
+ var mode=pickMode(def),entries=pickEntries(pick);
+ var play={cardIdx:sel,species:null,species2:null,n:0,n2:0,birdN:0,
+  targetId:null,discard:false};
+ if(mode==="combo"||mode==="one"||mode==="speciesOwn"||mode==="speciesOther"){
+  if(entries[0]){play.species=entries[0].sp;play.n=entries[0].n;}
+  if(entries[1]){play.species2=entries[1].sp;play.n2=entries[1].n;}}
+ if(mode==="crowCard"){play.species="crow";play.birdN=pick.birdN||0;}
+ if(mode==="combo"&&def.kind==="moveBirds")play.targetId=pick.targetId;
+ if(mode==="speciesOther"||mode==="crowCard"||mode==="targetOnly")
+  play.targetId=pick.targetId;
+ return play;}
+function pickEvaluate(v,me,def,pick,plays){
+ var mode=pickMode(def),entries=pickEntries(pick);
+ var total=entries.reduce(function(s,e){return s+e.n;},0);
+ var comboText=entries.length?entries.map(function(e){
+  return BIRDS[e.sp].name+"×"+e.n;}).join("＋"):"尚未選鳥";
+ var target=v.players.filter(function(p){return p.seatId===pick.targetId;})[0];
+ var tName=target?target.name:"？";
+ var reason="",summary="";
+ if(mode==="combo"){
+  var bats=countBirds(me,"bat");
+  if(total===0)reason="請用 ＋ 至少選 1 隻鳥。";
+  else if(total>2)reason="至多選 2 隻，請用 － 減少。";
+  else if(entries.some(function(e){return e.n>countBirds(me,e.sp);}))
+   reason="選的數量超過自己面前的鳥數。";
+  else if(bats>0&&!pick.counts.bat)
+   reason="自己面前有蝙蝠（嘲諷），選擇須包含蝙蝠，請先把蝙蝠加進來。";
+  else if(def.kind==="moveBirds"&&!target)reason="請在右邊選擇給誰。";
+  summary=def.kind==="moveBirds"?"把 "+comboText+" 移給 "+tName:"移除 "+comboText;}
+ else if(mode==="one"){
+  if(total!==1)reason="請選 1 隻鳥（吹箭無視蝙蝠嘲諷，可任選）。";
+  summary="移除 "+comboText+"（無視蝙蝠嘲諷）";}
+ else if(mode==="speciesOwn"){
+  if(!entries.length)
+   reason=countBirds(me,"bat")>0?
+    "自己面前有蝙蝠（嘲諷），只能先選蝙蝠全部。":"請選 1 種鳥（選了就是該種全部）。";
+  else if(countBirds(me,"bat")>0&&entries[0].sp!=="bat")
+   reason="自己面前有蝙蝠（嘲諷），只能先選蝙蝠全部。";
+  summary=entries.length?"移除自己面前"+BIRDS[entries[0].sp].name+" 全部×"+entries[0].n:"尚未選鳥種";}
+ else if(mode==="speciesOther"){
+  if(!target)reason="請在右邊選擇玩家。";
+  else if(!entries.length)
+   reason=countBirds(target,"bat")>0?
+    target.name+" 面前有蝙蝠（嘲諷），只能先選蝙蝠全部。":"請選 1 種鳥（選了就是該種全部）。";
+  else if(countBirds(target,"bat")>0&&entries[0].sp!=="bat")
+   reason=target.name+" 面前有蝙蝠（嘲諷），只能先選蝙蝠全部。";
+  summary=entries.length?(def.kind==="takeSpecies"?
+   "把 "+tName+" 面前"+BIRDS[entries[0].sp].name+" 全部×"+entries[0].n+" 移到自己面前":
+   "移除 "+tName+" 面前"+BIRDS[entries[0].sp].name+" 全部×"+entries[0].n):
+   "尚未選鳥種";}
+ else if(mode==="crowCard"){
+  if(countBirds(me,"bat")>0)
+   reason="自己面前有蝙蝠（嘲諷），稻草人不能指定烏鴉牌，請先處理蝙蝠，或不使用效果棄掉。";
+  else if(!pick.birdN)reason="請選 1 張烏鴉牌。";
+  else if(!target)reason="請在右邊選擇給誰。";
+  summary=pick.birdN?"把烏鴉牌（烏鴉×"+pick.birdN+"）移給 "+tName:"尚未選烏鴉牌";}
+ else if(mode==="targetOnly"){
+  if(!target)reason="請在右邊選擇玩家。";
+  else if(def.kind==="steal"&&target.handCount===0)
+   reason=target.name+" 沒有手牌可偷，請換一位。";
+  summary=def.kind==="steal"?"隨機偷 "+tName+" 1 張手牌":
+   def.kind==="swapAll"?"與 "+tName+" 交換面前全部的鳥（我 "+totalBirds(me)+" 隻 ⇄ 他 "+(target?totalBirds(target):0)+" 隻）":
+   "抽 2 張鳥卡放到 "+tName+" 面前";}
+ else if(mode==="reaction"){
+  reason="反應牌不能主動使用：別人對你使用三味線時才能反應；自己回合只能不使用效果棄掉。";
+  summary="【"+def.name+"】是反應牌，不能主動確認使用";}
+ else{
+  var legal=plays.filter(function(pl){return!pl.discard;})[0];
+  if(!legal)reason="目前沒有合法的效果用法，可以不使用效果棄掉。";
+  summary=legal?legal.label:def.eff;}
+ var play=pickBuildPlay(pick.cardIdx,def,pick);
+ if(!reason&&!plays.some(function(pl){return!pl.discard&&samePlay(pl,play);}))
+  reason="目前這個組合不合法，請調整鳥種數量或對象。";
+ return{valid:!reason,reason:reason,summary:summary,play:play,target:target};}
+function stepperHTML(num,max,minusFn,plusFn,minusDis,plusDis,label){
+ return '<span class="stepper">'+
+  '<button type="button" class="stepbtn" aria-label="減少'+esc(label)+'" onclick="'+minusFn+'"'+(minusDis?" disabled":"")+'>－</button>'+
+  '<span class="stepnum">'+num+'</span>'+
+  '<button type="button" class="stepbtn" aria-label="增加'+esc(label)+'" onclick="'+plusFn+'"'+(plusDis?" disabled":"")+'>＋</button>'+
+  '<span class="stepmax">／'+max+'</span></span>';}
+function birdRowsHTML(source,def,pick){
+ var mode=pickMode(def);
+ if(!source)return '<p class="note">請先在右邊選擇玩家。</p>';
+ var present=BIRD_KEYS.filter(function(sp){return countBirds(source,sp)>0;});
+ if(!present.length)return '<p class="note">面前沒有鳥。</p>';
+ var total=pickEntries(pick).reduce(function(s,e){return s+e.n;},0);
+ var bats=countBirds(source,"bat");
+ return present.map(function(sp){
+  var c=countBirds(source,sp),num=pick.counts[sp]||0;
+  var tauntBlocked=(mode==="speciesOwn"||mode==="speciesOther")&&bats>0&&sp!=="bat";
+  var plusDis=mode==="combo"?(num>=c||total>=2):
+   mode==="one"?num>=1:(num>0||tauntBlocked);
+  var note="面前 ×"+c+" 隻"+
+   (tauntBlocked?"・有蝙蝠須先選蝙蝠":
+    (mode==="speciesOwn"||mode==="speciesOther")?"・選了就是全部×"+c:"");
+  return '<div class="pickrow'+(num>0?" picked":"")+(tauntBlocked?" blocked":"")+'">'+
+   birdIcon(sp)+'<span class="pinfo"><span class="pname">'+BIRDS[sp].name+'</span>'+
+   '<span class="pnote">'+note+'</span></span>'+
+   stepperHTML(num,c,"uiPickStep('"+sp+"',-1)","uiPickStep('"+sp+"',1)",
+    num===0,plusDis,BIRDS[sp].name)+'</div>';}).join("");}
+function crowRowsHTML(me,pick){
+ var sizes={},bats=countBirds(me,"bat");
+ me.birds.forEach(function(b){if(b.sp==="crow")sizes[b.n]=(sizes[b.n]||0)+1;});
+ var keys=Object.keys(sizes).map(Number).sort(function(a,b){return a-b;});
+ if(!keys.length)return '<p class="note">自己面前沒有烏鴉牌。</p>';
+ return keys.map(function(size){
+  var picked=pick.birdN===size?1:0;
+  return '<div class="pickrow'+(picked?" picked":"")+(bats>0?" blocked":"")+'">'+
+   birdIcon("crow")+'<span class="pinfo"><span class="pname">烏鴉牌（烏鴉×'+size+'）</span>'+
+   '<span class="pnote">面前 '+sizes[size]+' 張'+(bats>0?"・有蝙蝠嘲諷，不能指定":"")+'</span></span>'+
+   stepperHTML(picked,1,"uiPickCardStep("+size+",-1)","uiPickCardStep("+size+",1)",
+    picked===0,picked>0||bats>0,"烏鴉牌")+'</div>';}).join("");}
+function targetListHTML(v,me,def,pick){
+ var others=v.players.filter(function(p){return p.alive&&p.seatId!==me.seatId;});
+ if(!others.length)return '<p class="note">沒有其他存活玩家。</p>';
+ return '<div class="targetlist">'+others.map(function(p){
+  var note;
+  if(def.kind==="steal")note="手牌 "+p.handCount+" 張"+(p.handCount===0?"（沒得偷）":"");
+  else if(pickMode(def)==="speciesOther"){
+   var parts=BIRD_KEYS.filter(function(sp){return countBirds(p,sp)>0;})
+    .map(function(sp){return BIRDS[sp].name+"×"+countBirds(p,sp);});
+   note=parts.length?parts.join("・"):"面前沒有鳥";}
+  else note="面前鳥 ×"+totalBirds(p)+" 隻（鳥卡 "+p.birds.length+" 張）";
+  if(dangerReasons({timeIdx:v.timeIdx},p).length)note+="・已達啼叫門檻";
+  var dis=def.kind==="steal"&&p.handCount===0;
+  return '<button type="button" class="targetbtn'+(pick.targetId===p.seatId?" on":"")+
+   '" onclick="uiPickTarget(\''+p.seatId+'\')"'+(dis?" disabled":"")+'>'+
+   '<span class="tinfo">'+esc(p.name)+
+   '<span class="tnote">'+note+'</span></span>'+
+   (pick.targetId===p.seatId?"✓":"")+'</button>';}).join("")+'</div>';}
+function pickerHTML(v,sel){
+ var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
+ var def=ITEM_BY_ID[v.myHand[sel]],plays=myLegalPlays(v,sel);
+ var pick=ensurePick(v,sel,def,plays,me);
+ var ev=pickEvaluate(v,me,def,pick,plays);
+ var mode=pickMode(def);
+ var needsTarget=def.kind==="moveBirds"||mode==="speciesOther"||
+  mode==="crowCard"||mode==="targetOnly";
+ var leftHead,leftBody,rightHead,rightBody,hint="";
+ if(mode==="combo"||mode==="one"||mode==="speciesOwn"){
+  leftHead="選鳥（自己面前）";leftBody=birdRowsHTML(me,def,pick);}
+ else if(mode==="speciesOther"){
+  leftHead="選鳥（"+(ev.target?esc(ev.target.name):"對方")+"面前）";
+  leftBody=birdRowsHTML(ev.target,def,pick);}
+ else if(mode==="crowCard"){
+  leftHead="選烏鴉牌（自己面前）";leftBody=crowRowsHTML(me,pick);}
+ else{
+  leftHead="效果";
+  leftBody='<div class="pickrow"><span class="pinfo"><span class="pname">'+def.eff+'</span>'+
+   (mode==="targetOnly"?'<span class="pnote">在右邊選擇玩家</span>':"")+'</span></div>';}
+ if(needsTarget){
+  rightHead=def.kind==="moveBirds"||mode==="crowCard"?"給誰":
+   def.kind==="killOtherSpecies"?"移除誰面前的鳥":
+   def.kind==="takeSpecies"?"拿誰面前的鳥":
+   def.kind==="steal"?"偷誰的手牌":
+   def.kind==="swapAll"?"與誰交換":"放到誰面前";
+  rightBody=targetListHTML(v,me,def,pick);}
+ else{
+  rightHead="處理方式";
+  var way=mode==="reaction"?"等別人對你使用時反應":
+   def.kind==="draw"?"抽 2 張三味線":
+   def.kind==="reshuffle"?"洗勻自己面前的鳥重發":"移除自己面前的鳥";
+  rightBody='<div class="targetlist"><div class="targetbtn on"><span class="tinfo">'+way+
+   '<span class="tnote">'+(mode==="reaction"?"自己回合不能主動打出效果":"不需選擇給誰")+'</span></span>✓</div></div>';}
+ if(mode==="combo")hint="用 －／＋ 調整每種選幾隻，至多 2 隻；數字右邊是面前總數。"+
+  (countBirds(me,"bat")>0?"自己面前有蝙蝠，選擇須包含蝙蝠。":"");
+ else if(mode==="one")hint="選 1 隻；再按別種的 ＋ 會改選那種。";
+ else if(mode==="speciesOwn"||mode==="speciesOther")
+  hint="選 1 種，按 ＋ 就是該種全部，按 － 取消；再選別種會改選那種。";
+ else if(mode==="crowCard")hint="選 1 張烏鴉牌，數字是選了幾張。";
+ return '<div class="picker"><h3>【'+def.name+'】選擇用法</h3>'+
+  '<div class="note">'+def.eff+'</div>'+
+  '<div class="pickgrid">'+
+  '<div class="pickcol"><h4>'+leftHead+'</h4>'+leftBody+'</div>'+
+  '<div class="pickcol"><h4>'+rightHead+'</h4>'+rightBody+'</div></div>'+
+  '<div class="pickfoot"><div class="picksummary">'+esc(ev.summary)+'</div>'+
+  (ev.reason?'<div class="pickwarn">'+esc(ev.reason)+'</div>':"")+
+  (hint?'<div class="pickhint">'+hint+'</div>':"")+
+  '<div class="pickactions">'+
+  '<button type="button" class="btn primary" onclick="uiPickConfirm()"'+(ev.valid?"":" disabled")+'>確認：'+esc(ev.summary)+'</button>'+
+  '<button type="button" class="btn" onclick="uiPickDiscard()">不使用效果棄掉</button>'+
+  '<button type="button" class="btn" onclick="uiSelCard(null)">取消選擇</button>'+
+  '</div></div></div>';}
+function uiPickStep(sp,delta){
+ var ctx=pickContext();if(!ctx)return;
+ var mode=pickMode(ctx.def),pick=ctx.pick;
+ var source=mode==="speciesOther"?
+  ctx.v.players.filter(function(p){return p.seatId===pick.targetId;})[0]:ctx.me;
+ if(!source)return;
+ var avail=countBirds(source,sp);
+ if(mode==="combo"){
+  var total=pickEntries(pick).reduce(function(s,e){return s+e.n;},0);
+  if(delta>0&&total>=2)return;
+  pick.counts[sp]=clamp((pick.counts[sp]||0)+delta,0,avail);}
+ else if(mode==="one"){
+  if(delta>0&&avail>0){pick.counts=emptyCounts();pick.counts[sp]=1;}
+  else if(delta<0)pick.counts[sp]=0;}
+ else if(mode==="speciesOwn"||mode==="speciesOther"){
+  if(delta>0){
+   if(avail===0)return;
+   if(countBirds(source,"bat")>0&&sp!=="bat")return;
+   pick.counts=emptyCounts();pick.counts[sp]=avail;}
+  else pick.counts[sp]=0;}
+ render();}
+function uiPickCardStep(size,delta){
+ var ctx=pickContext();if(!ctx)return;
+ if(delta>0){
+  if(countBirds(ctx.me,"bat")>0)return;
+  if(!ctx.me.birds.some(function(b){return b.sp==="crow"&&b.n===size;}))return;
+  ctx.pick.birdN=size;}
+ else if(ctx.pick.birdN===size)ctx.pick.birdN=0;
+ render();}
+function uiPickTarget(seatId){
+ var ctx=pickContext();if(!ctx)return;
+ var pick=ctx.pick;pick.targetId=seatId;
+ if(pickMode(ctx.def)==="speciesOther"){
+  var target=ctx.v.players.filter(function(p){return p.seatId===seatId;})[0];
+  var chosen=pickEntries(pick)[0];
+  var keep=target&&chosen&&countBirds(target,chosen.sp)>0&&
+   !(countBirds(target,"bat")>0&&chosen.sp!=="bat");
+  pick.counts=emptyCounts();
+  if(keep)pick.counts[chosen.sp]=countBirds(target,chosen.sp);
+  else if(target){
+   var first=BIRD_KEYS.filter(function(sp){return countBirds(target,sp)>0;})[0];
+   var sp2=countBirds(target,"bat")>0?"bat":first;
+   if(sp2)pick.counts[sp2]=countBirds(target,sp2);}}
+ render();}
+function uiPickConfirm(){
+ var ctx=pickContext();if(!ctx||ctx.v.pending)return;
+ var ev=pickEvaluate(ctx.v,ctx.me,ctx.def,ctx.pick,ctx.plays);
+ if(!ev.valid)return;
+ var pl=ev.play;
+ client.ui.selCard=null;client.ui.pick=null;
+ sendAction({type:"play",cardIdx:pl.cardIdx,species:pl.species||null,
+  species2:pl.species2||null,n:pl.n||0,n2:pl.n2||0,birdN:pl.birdN||0,
+  targetId:pl.targetId||null,discard:false});}
+function uiPickDiscard(){
+ var ctx=pickContext();if(!ctx)return;
+ var sel=ctx.sel;
+ client.ui.selCard=null;client.ui.pick=null;
+ sendAction({type:"play",cardIdx:sel,species:null,species2:null,n:0,n2:0,
+  birdN:0,targetId:null,discard:true});}
 function uiReact(choice,bounceId){sendAction({type:"react",choice:choice,bounceId:bounceId||null});}
 function gameHTML(v){
  var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
@@ -983,7 +1291,7 @@ function gameHTML(v){
  '<div class="card"><h2>對局紀錄</h2><div class="log">'+
  v.log.map(function(m){return '<div>'+esc(m)+'</div>';}).join("")+'</div></div>'+
  rulesHTML();}
-function uiEndTurn(){client.ui.selCard=null;sendAction({type:"endTurn"});}
+function uiEndTurn(){client.ui.selCard=null;client.ui.pick=null;sendAction({type:"endTurn"});}
 function render(){
  var app=document.getElementById("app");
  var html;
