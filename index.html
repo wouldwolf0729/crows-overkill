@@ -354,6 +354,25 @@ details.rules td,details.rules th{word-break:break-word}
  .table{grid-template-columns:minmax(0,1fr)}
  .sidecard{width:100%}
 }
+/* ===== 上一位玩家行動（畫面上方）＋玩家聊天室（下方） ===== */
+.lastaction{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#f3e9c8;color:#2c2308;border:2px solid #c9a227;border-radius:14px;padding:10px 14px;margin-bottom:12px;line-height:1.55}
+.lastaction .la-label{flex:none;background:#232b57;color:#f4edd2;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;letter-spacing:.08em}
+.lastaction .la-text{flex:1;min-width:180px;font-size:15.5px;font-weight:700}
+:root[data-theme="light"] .lastaction{background:#fff4cc;border-color:#a8861a;color:#111111}
+:root[data-theme="light"] .lastaction .la-label{background:#111111;color:#ffffff}
+.chatlist{max-height:240px;overflow:auto;line-height:1.6;padding-right:2px}
+.chatmsg{padding:6px 2px;border-bottom:1px solid #262e5c;overflow-wrap:anywhere}
+.chatmsg .cmeta{display:block;font-size:12px;color:#bcc3e6}
+.chatmsg .cname{font-weight:800;color:#f0e7c8}
+.chatmsg.mine .cname{color:#e5c65c}
+.chatrow{display:flex;gap:8px;margin-top:10px}
+.chatrow .inp{flex:1;min-width:0}
+.chatrow .btn{flex:none}
+:root[data-theme="dark"] .chatmsg .cmeta{color:#c9cfec}
+:root[data-theme="light"] .chatmsg{border-bottom-color:#e2e5ef;color:#111111}
+:root[data-theme="light"] .chatmsg .cmeta{color:#444444}
+:root[data-theme="light"] .chatmsg .cname{color:#111111}
+:root[data-theme="light"] .chatmsg.mine .cname{color:#7a5c00}
 @media(max-width:640px){
  .prow2{padding:11px}
  .avatar{width:38px;height:38px;font-size:17px}
@@ -414,12 +433,14 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 var client={mode:null,myName:"",code:"",peer:null,hostConn:null,conns:{},mySeatId:null,
 view:null,error:"",joining:false,solo:false,confirm:null,
 home:{name:"",code:"",total:4,bots:3,difficulty:"medium",speed:"medium"},
-ui:{selCard:null,pick:null,note:""},snap:null,hostSeatId:null,toast:"",recon:"",info:null,
+ui:{selCard:null,pick:null,note:"",chatDraft:""},snap:null,hostSeatId:null,toast:"",recon:"",info:null,
 standbyPeer:null,codePeer:null,queuedConns:[],lastGameId:null,lastPhase:null,
 lastHostAt:0,reconFlow:false,reconTimer:null,hostCheckTimer:null,leaving:false,joinName:""};
 var heartbeatTimer=null,toastTimer=null;
 var host=null,botTimer=null,countdownTimer=null,botToken=0;
 function log(G,m){G.log.unshift(m);if(G.log.length>140)G.log.length=140;}
+/* 上一位玩家行動：取最新一筆公開行動紀錄顯示在畫面上方，輪到下一個人／自己都看得到 */
+function markLast(G){if(G.log[0])G.lastAction=G.log[0];}
 function playerById(G,id){for(var i=0;i<G.players.length;i++)if(G.players[i].seatId===id)return G.players[i];return null;}
 function humans(G){return G.players.filter(function(p){return!p.isBot;});}
 function humanSlots(G){return G.settings.total-G.settings.bots;}
@@ -449,7 +470,7 @@ if(t>=99)s+=c*0.02;else if(c>=t)s+=100+(c-t)*5;else s+=Math.pow(c/t,2)*10;});ret
 /* ---------- 房間 / 連線 ---------- */
 function newHostState(settings){return{phase:"lobby",step:"settings",settings:settings,players:[],
 timeIdx:0,turnIdx:0,stage:"draw",birdDeck:[],itemDeck:[],birdDiscard:[],itemDiscard:[],
-winner:null,winText:"",countdown:null,turnNum:0,turnPlays:0,pending:null,log:[],
+winner:null,winText:"",countdown:null,turnNum:0,turnPlays:0,pending:null,log:[],lastAction:null,chat:[],
 hostSeatId:"s1",gameId:0,nextSeq:1};}
 function makePlayer(seatId,name,isBot,joinSeq){return{seatId:seatId,name:name,isBot:!!isBot,
 connected:!isBot,ready:!!isBot,alive:true,birds:[],hand:[],
@@ -484,6 +505,7 @@ else if(client.mode==="host"){client.error="房間連線發生問題，請重新
 function hostConnData(conn,data){if(!data||!host)return;
 if(data.t==="join"||data.t==="rejoin")hostHandleJoin(conn,data);
 else if(data.t==="act"&&conn._seatId)hostHandleAction(conn._seatId,data.action||{});
+else if(data.t==="chat"&&conn._seatId)hostHandleChat(conn._seatId,data.text);
 else if(data.t==="sync"&&conn._seatId){
  try{conn.send({t:"state",view:viewFor(conn._seatId),snap:snapFor(conn._seatId),code:client.code});}catch(e){}}
 else if(data.t==="pong"&&conn._seatId){var p=playerById(host,conn._seatId);
@@ -546,13 +568,22 @@ return{phase:G.phase,step:G.step,settings:G.settings,timeIdx:G.timeIdx,stage:G.s
 turnSeatId:(G.phase==="play"&&G.players[G.turnIdx])?G.players[G.turnIdx].seatId:null,
 turnNum:G.turnNum,birdDeckCount:G.birdDeck.length,itemDeckCount:G.itemDeck.length,
 itemDiscardTop:G.itemDiscard.length?G.itemDiscard[G.itemDiscard.length-1]:null,
-winner:G.winner,winText:G.winText,countdown:G.countdown,log:G.log,mySeatId:seatId,
+winner:G.winner,winText:G.winText,countdown:G.countdown,log:G.log,lastAction:G.lastAction||null,chat:G.chat||[],mySeatId:seatId,
 pending:G.pending?{attackerId:G.pending.attackerId,targetId:G.pending.targetId,
 defName:G.pending.defName,label:G.pending.label,left:G.pending.left}:null,
 players:G.players.map(function(p){return{seatId:p.seatId,name:p.name,isBot:p.isBot,joinSeq:p.joinSeq,
 connected:p.connected||!!(p.awaySince&&Date.now()-p.awaySince<20000),
 ready:p.ready,alive:p.alive,birds:p.birds.slice(),handCount:p.hand.length};}),
 myHand:me?me.hand.slice():[]};}
+function hostHandleChat(seatId,text){
+if(!host)return;var p=playerById(host,seatId);
+if(!p||p.isBot)return; /* 機器人不發言 */
+var t=String(text||"").trim().slice(0,200);if(!t)return;
+if(!host.chat)host.chat=[];
+host.chat.push({id:Date.now()+"-"+Math.floor(Math.random()*99999),
+seatId:p.seatId,name:p.name,text:t,at:Date.now()});
+if(host.chat.length>100)host.chat=host.chat.slice(-100);
+broadcast();}
 function broadcast(){if(!host)return;
 client.view=viewFor(client.mySeatId);
 Object.keys(client.conns).forEach(function(seatId){
@@ -604,6 +635,7 @@ G.birdDeck=pileB.concat(pileA); /* pop() 先抽 pileA */
 G.turnIdx=Math.floor(Math.random()*G.players.length);
 G.stage="draw";
 log(G,"對局開始！"+G.players.length+" 人，丑時，每人 2 張三味線、面前翻 3 張鳥卡。先手："+G.players[G.turnIdx].name+"。");
+G.lastAction="對局開始，先手是 "+G.players[G.turnIdx].name+"，等待抽牌翻鳥。";
 broadcast();scheduleBots();}
 function drawItems(G,p,n){var got=[];
 for(var i=0;i<n;i++){
@@ -640,6 +672,7 @@ G.turnNum++;G.turnPlays=0;
 var items=drawItems(G,p,2);
 var res=drawBirds(G,p,3);
 log(G,p.name+" 的回合：抽 2 張三味線，翻到 "+res.got.map(birdLabel).join("、")+(res.bells?"（鐘 ×"+res.bells+"）":"")+"。");
+markLast(G);
 G.stage="play";}
 function comboOptions(p,maxTotal){
 /* 正好 maxTotal 隻的任意組合（石礫／水槍照介紹圖為 2 隻；面前不足時全部）。
@@ -874,8 +907,9 @@ var G=host;if(!G||!G.pending)return;
 var pend=G.pending;clearPending();
 var attacker=playerById(G,pend.attackerId),target=playerById(G,pend.targetId);
 var def=ITEM_BY_ID[pend.defId];
-if(attacker&&target&&def)
+if(attacker&&target&&def){
 resolveReaction(G,attacker,target,def,pend.play,choice,bounceId,pend.head);
+markLast(G);}
 broadcast();scheduleBots();}
 function startPendingTimer(){
 if(pendingTimer)clearInterval(pendingTimer);
@@ -902,6 +936,7 @@ p.hand.splice(play.cardIdx,1);G.itemDiscard.push(def.id);
 G.turnPlays=(G.turnPlays||0)+1;
 if(legal.discard){
 log(G,p.name+" 打出【"+def.name+"】，不使用效果棄掉。");
+markLast(G);
 return true;}
 var t=play.targetId?playerById(G,play.targetId):null;
 /* 指定另一位玩家的效果（夜鶯免疫，不在此列）可被拉門取消／鏡子反彈；
@@ -911,13 +946,16 @@ if(effDef.neg&&t&&t.alive&&
 if(botLike(t)){
 var r=botReactChoice(G,p,t,def,legal);
 resolveReaction(G,p,t,effDef,legal,r.choice,r.bounceId,head);
+markLast(G);
 return true;}
 G.pending={attackerId:p.seatId,targetId:t.seatId,defId:effDef.id,
 defName:effDef.name,label:legal.label,play:legal,left:15,head:head};
 log(G,p.name+" 對 "+t.name+" 打出【"+(legal.copyId?"鏡子複製"+effDef.name:def.name)+"】，等待 "+t.name+" 反應（拉門／鏡子，15 秒）。");
+markLast(G);
 startPendingTimer();
 return true;}
 executeEffect(G,p,effDef,legal,head);
+markLast(G);
 return true;}
 function endTurn(G,p){
 /* 淘汰只在自己回合結束時判定：翻鐘推進時辰、別人回合結束都不淘汰其他人 */
@@ -926,12 +964,14 @@ if(reasons.length){
 p.alive=false;
 G.birdDiscard=G.birdDiscard.concat(p.birds);p.birds=[];
 G.itemDiscard=G.itemDiscard.concat(p.hand);p.hand=[];
-log(G,"🌅 "+p.name+" 面前的鳥啼叫了（"+reasons.join("、")+"），只好歸宅出局！");
+var elimText="🌅 "+p.name+" 面前的鳥啼叫了（"+reasons.join("、")+"），只好歸宅出局！";
+log(G,elimText);G.lastAction=elimText;
 var rest=alive(G);
 if(rest.length<=1){G.phase="over";G.winner=rest[0]?rest[0].name:null;
 G.winText=rest[0]?rest[0].name+" 是最後留下來的人，與君共寢到天明！":"無人留下。";
-log(G,"🏆 "+G.winText);broadcast();return;}
-}else log(G,p.name+" 平安度過這個回合。");
+log(G,"🏆 "+G.winText);G.lastAction=elimText+" "+G.winText;broadcast();return;}
+}else{log(G,p.name+" 平安度過這個回合。");
+G.lastAction=(G.lastAction?G.lastAction+" ":"")+p.name+" 平安結束回合。";}
 do{G.turnIdx=(G.turnIdx+1)%G.players.length;}while(!G.players[G.turnIdx].alive);
 G.stage="draw";
 broadcast();scheduleBots();}
@@ -958,7 +998,7 @@ resolvePending(a.choice==="sliding"||a.choice==="mirror"?a.choice:"none",
 a.bounceId||null);return;}
 if(a.type==="abort"&&isHost&&(G.phase==="play"||G.phase==="over")){
 botToken++;cancelCountdown();clearPending();
-G.phase="lobby";G.step="settings";G.winner=null;G.winText="";
+G.phase="lobby";G.step="settings";G.winner=null;G.winText="";G.lastAction=null;
 G.players=G.players.filter(function(x){return!x.isBot&&(x.connected||x.seatId===G.hostSeatId);});
 G.players.forEach(function(x){x.alive=true;x.birds=[];x.hand=[];x.awaySince=null;});
 resetReady(G);log(G,"房主中止對局，回到準備室。");
@@ -1173,7 +1213,7 @@ function leaveAll(){
   if(p){try{p.destroy();}catch(e){}}});
  client.mode=null;client.view=null;client.peer=null;client.hostConn=null;
  client.standbyPeer=null;client.codePeer=null;client.queuedConns=[];
- client.conns={};host=null;client.confirm=null;client.error="";client.ui.selCard=null;client.ui.pick=null;client.ui.note="";
+ client.conns={};host=null;client.confirm=null;client.error="";client.ui.selCard=null;client.ui.pick=null;client.ui.note="";client.ui.chatDraft="";
  client.snap=null;client.recon="";client.reconFlow=false;client.info=null;client.toast="";
  client.lastGameId=null;client.lastPhase=null;client.solo=false;
  render();}
@@ -1221,7 +1261,7 @@ function lobbyHTML(v){
   (isHost?'<button type="button" class="btn big" onclick="sendAction({type:\'backSettings\'})">回到設定</button>':"")+
   '</div>';
  }
- return head+'<div class="card"><h2>玩家</h2>'+rows+botRow+'</div>'+body+rulesHTML();}
+ return head+'<div class="card"><h2>玩家</h2>'+rows+botRow+'</div>'+body+chatHTML(v)+rulesHTML();}
 function lobbySetTotal(v){sendAction({type:"settings",settings:{total:+v}});}
 function lobbySetBots(v){sendAction({type:"settings",settings:{bots:+v}});}
 function lobbySetDiff(v){sendAction({type:"settings",settings:{botDifficulty:v}});}
@@ -1621,6 +1661,34 @@ function pillBtn(icon,title,desc,onclick,cls,disabled){
   (onclick?' onclick="'+onclick+'"':"")+(disabled?" disabled":"")+'>'+
   '<span class="pic">'+icon+'</span><span class="ptt">'+title+
   '<span class="pdd">'+desc+'</span></span></button>';}
+function lastActionHTML(v){
+ return '<div class="lastaction"><span class="la-label">上一位玩家行動</span>'+
+ '<span class="la-text">'+esc(v.lastAction||"尚無上一位行動，等待先手抽牌翻鳥。")+'</span></div>';}
+function chatTime(at){var d=new Date(at||Date.now());
+ function z(n){return (n<10?"0":"")+n;}
+ return z(d.getHours())+":"+z(d.getMinutes());}
+function chatHTML(v){
+ var msgs=(v.chat||[]).map(function(m){
+  var mine=m.seatId===v.mySeatId;
+  return '<div class="chatmsg'+(mine?" mine":"")+'"><span class="cmeta"><span class="cname">'+
+   esc(m.name)+(mine?"（你）":"")+'</span>・'+chatTime(m.at)+'</span>'+esc(m.text)+'</div>';}).join("");
+ return '<div class="card chatcard"><h2>玩家聊天室</h2>'+
+ '<div class="chatlist" id="chatList">'+(msgs||'<p class="note" style="margin:0">還沒有訊息，打聲招呼吧！</p>')+'</div>'+
+ '<div class="chatrow"><input class="inp" id="chatInput" maxlength="200" placeholder="輸入訊息，按 Enter 送出" '+
+ 'value="'+esc(client.ui.chatDraft||"")+'" oninput="client.ui.chatDraft=this.value" '+
+ 'onkeydown="uiChatKey(event)">'+
+ '<button type="button" class="btn primary" onclick="uiSendChat()">送出</button></div></div>';}
+function uiChatKey(e){
+ if(e.key!=="Enter"||e.isComposing||e.keyCode===229)return; /* 中文輸入法選字中的 Enter 不送出 */
+ e.preventDefault();uiSendChat();}
+function uiSendChat(){
+ var el=document.getElementById("chatInput");
+ var text=(el?el.value:client.ui.chatDraft||"").trim().slice(0,200);
+ if(!text)return;
+ client.ui.chatDraft="";
+ if(client.mode==="host")hostHandleChat(client.mySeatId,text);
+ else if(client.hostConn&&client.hostConn.open){
+  client.hostConn.send({t:"chat",text:text});render();}}
 function gameHTML(v){
  var me=v.players.filter(function(p){return p.seatId===v.mySeatId;})[0];
  var cur=v.players.filter(function(p){return p.seatId===v.turnSeatId;})[0];
@@ -1678,11 +1746,11 @@ function gameHTML(v){
   actions+='<button type="button" class="btn copybtn" style="width:100%;margin-bottom:8px" onclick="uiCopyCode()">複製房間碼</button>'+
    '<button type="button" class="btn copybtn" style="width:100%" onclick="uiCopyLink()">複製邀請連結</button>';
  var right='<div>'+actions+'</div>';
- return bar+'<div class="table">'+left+center+right+'</div>'+
+ return bar+lastActionHTML(v)+'<div class="table">'+left+center+right+'</div>'+
  (me&&me.alive?handHTML(v,myTurn):"")+noteHTML()+
  '<div class="card"><h2>對局紀錄</h2><div class="log">'+
  v.log.map(function(m){return '<div>'+esc(m)+'</div>';}).join("")+'</div></div>'+
- rulesHTML();}
+ chatHTML(v)+rulesHTML();}
 function uiEndTurn(){client.ui.selCard=null;client.ui.pick=null;sendAction({type:"endTurn"});}
 /* 私人空白筆記：只留在自己畫面，不送出；下一局（gameId 改變）自動清除 */
 function noteHTML(){
@@ -1908,6 +1976,10 @@ function render(){
  /* 筆記打字中若畫面重繪（例如機器人行動），保留焦點與游標位置 */
  var noteFocus=null,ae=document.activeElement;
  if(ae&&ae.id==="myNote")noteFocus={s:ae.selectionStart,e:ae.selectionEnd,top:ae.scrollTop};
+ var chatFocus=null;
+ if(ae&&ae.id==="chatInput")chatFocus={s:ae.selectionStart,e:ae.selectionEnd};
+ var oldChat=document.getElementById("chatList");
+ var chatStick=!oldChat||(oldChat.scrollHeight-oldChat.scrollTop-oldChat.clientHeight<60);
  if(v){
   if(client.lastGameId!==null&&v.gameId!==client.lastGameId){
    client.ui.selCard=null;client.ui.pick=null;client.info=null;client.ui.note="";noteFocus=null;}
@@ -1932,7 +2004,11 @@ function render(){
  app.innerHTML=html;
  if(noteFocus){var ta=document.getElementById("myNote");
   if(ta){ta.focus();try{ta.setSelectionRange(noteFocus.s,noteFocus.e);}catch(e){}
-   ta.scrollTop=noteFocus.top;}}}
+   ta.scrollTop=noteFocus.top;}}
+ var cl=document.getElementById("chatList");
+ if(cl&&chatStick)cl.scrollTop=cl.scrollHeight;
+ if(chatFocus){var ci=document.getElementById("chatInput");
+  if(ci){ci.focus();try{ci.setSelectionRange(chatFocus.s,chatFocus.e);}catch(e){}}}}
 try{var _q=new URLSearchParams(location.search);
  var _rm=_q.get("room")||_q.get("code");
  if(_rm)client.home.code=_rm.trim().toUpperCase().slice(0,4);}catch(e){}
