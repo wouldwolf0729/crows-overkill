@@ -382,14 +382,6 @@ details.rules td,details.rules th{word-break:break-word}
  .statusbar{flex-wrap:wrap}
  .statustext{flex:1 1 180px}
 }
-
-/* 捲動留白：頂部固定列（右上按鈕＋狀態卡）黏住時，捲動定位／聚焦不遮玩家列與手牌 */
-html{scroll-padding-top:148px}
-.table,.sidecard,.prow2,.handcard,.picker,.card,h2,h3{scroll-margin-top:148px}
-@media(max-width:640px){
- html{scroll-padding-top:204px}
- .table,.sidecard,.prow2,.handcard,.picker,.card,h2,h3{scroll-margin-top:204px}
-}
 </style></head><body><div class="wrap" id="app"></div>
 <script>
 "use strict";
@@ -430,9 +422,9 @@ var BIRD_COUNTS={chicken:6,uguisu:5,bat:6,owl:4};
 var CROW_CARDS=[[1,5],[2,4],[3,3]];
 var BOT_NAMES=["歌姬","詩人","三味線師","夜更鳥","月見客"];
 var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
-var SPEEDS=[["slow","慢"],["medium","中"],["fast","快"]];
+var SPEEDS=[["xslow","超慢（思考3倍）"],["slow","慢（思考2倍）"],["medium","中（思考1倍）"],["fast","快（思考0.5倍）"]];
 function speedOf(v){return SPEEDS.some(function(x){return x[0]===v;})?v:"medium";}
-function speedLabel(v){var f=SPEEDS.filter(function(x){return x[0]===v;})[0];return f?f[1]:"中";}
+function speedLabel(v){var f=SPEEDS.filter(function(x){return x[0]===v;})[0];return f?f[1]:"中（思考1倍）";}
 function diffOf(d){return DIFFS.some(function(x){return x[0]===d;})?d:"medium";}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -1033,7 +1025,7 @@ var cur=host.players[host.turnIdx];
 if(!cur||!cur.alive||!botLike(cur))return;
 var token=++botToken;
 if(botTimer)clearTimeout(botTimer);
-var base={slow:1500,medium:750,fast:300}[speedOf(host.settings.botSpeed)];
+var base={xslow:2250,slow:1500,medium:750,fast:375}[speedOf(host.settings.botSpeed)];
 botTimer=setTimeout(function(){botStep(token);},base);}
 function botStep(token){
 var G=host;if(!G||G.phase!=="play"||G.pending||token!==botToken)return;
@@ -1431,7 +1423,7 @@ function pickEvaluate(v,me,def,pick,plays){
    reason="選的數量超過自己面前的鳥數。";
   else if(bats>0&&!pick.counts.bat)
    reason="自己面前有蝙蝠（嘲諷），選擇須包含蝙蝠，請先把蝙蝠加進來。";
-  else if(def.kind==="moveBirds"&&!target)reason="請選擇給誰。";
+  else if(def.kind==="moveBirds"&&!target)reason="請在右邊選擇給誰。";
   summary=def.kind==="moveBirds"?"把 "+comboText+" 移給 "+tName:"移除 "+comboText;}
  else if(mode==="one"){
   if(total!==1)reason="請選 1 隻鳥（吹箭無視蝙蝠嘲諷，可任選）。";
@@ -1444,7 +1436,7 @@ function pickEvaluate(v,me,def,pick,plays){
    reason="自己面前有蝙蝠（嘲諷），只能先選蝙蝠全部。";
   summary=entries.length?"移除自己面前"+BIRDS[entries[0].sp].name+" 全部×"+entries[0].n:"尚未選鳥種";}
  else if(mode==="speciesOther"){
-  if(!target)reason="請選擇一位玩家。";
+  if(!target)reason="請在右邊選擇玩家。";
   else if(!entries.length)
    reason=countBirds(target,"bat")>0?
     target.name+" 面前有蝙蝠（嘲諷），只能先選蝙蝠全部。":"請選 1 種鳥（選了就是該種全部）。";
@@ -1457,10 +1449,10 @@ function pickEvaluate(v,me,def,pick,plays){
   if(countBirds(me,"bat")>0&&pick.cardSpecies!=="bat")
    reason="自己面前有蝙蝠（嘲諷），稻草人只能先移蝙蝠卡。";
   else if(!pick.birdN)reason="請選 1 張鳥類卡。";
-  else if(!target)reason="請選擇給誰。";
+  else if(!target)reason="請在右邊選擇給誰。";
   summary=pick.birdN?"把鳥卡 "+birdLabel({sp:pick.cardSpecies,n:pick.birdN})+" 移給 "+tName:"尚未選鳥卡";}
  else if(mode==="targetOnly"){
-  if(!target)reason="請選擇一位玩家。";
+  if(!target)reason="請在右邊選擇玩家。";
   else if(def.kind==="steal"&&target.handCount===0)
    reason=target.name+" 沒有手牌可偷，請換一位。";
   summary=def.kind==="steal"?"隨機偷 "+tName+" 1 張手牌":
@@ -1488,7 +1480,7 @@ function stepperHTML(num,max,minusFn,plusFn,minusDis,plusDis,label){
   '<span class="stepmax">／'+max+'</span></span>';}
 function birdRowsHTML(source,def,pick){
  var mode=pickMode(def);
- if(!source)return '<p class="note">請先選擇一位玩家。</p>';
+ if(!source)return '<p class="note">請先在右邊選擇玩家。</p>';
  var present=BIRD_KEYS.filter(function(sp){return countBirds(source,sp)>0;});
  if(!present.length)return '<p class="note">面前沒有鳥。</p>';
  var total=pickEntries(pick).reduce(function(s,e){return s+e.n;},0);
@@ -1564,7 +1556,7 @@ function pickerHTML(v,sel){
  else{
   leftHead="效果";
   leftBody='<div class="pickrow"><span class="pinfo"><span class="pname">'+def.eff+'</span>'+
-   (mode==="targetOnly"?'<span class="pnote">選擇一位玩家</span>':"")+'</span></div>';}
+   (mode==="targetOnly"?'<span class="pnote">在右邊選擇玩家</span>':"")+'</span></div>';}
  if(needsTarget){
   rightHead=def.kind==="moveBirds"||mode==="birdCard"?"給誰":
    def.kind==="takeSpecies"?"拿誰面前的鳥":
