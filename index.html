@@ -334,6 +334,35 @@ details.rules td,details.rules th{word-break:break-word}
  details.rules td,details.rules th{padding:5px 6px}
  .hero h1,.hero .sub{padding-right:64px}
 }
+/* ===== 手機版名字橫排：玩家列永遠整欄寬，名字不被擠成一字一行的直排 ===== */
+.table>*,.sidecard,.prow2,.pickrow,.targetbtn,.pillbtn{min-width:0}
+.prowtop{flex-wrap:wrap}
+.prowtop .pmeta{flex:1 1 150px;min-width:0;margin-top:0}
+.prowtop .pillblack{flex:none;margin-left:auto}
+.pnameline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.pnameline b{writing-mode:horizontal-tb;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
+.pnameline .badge{white-space:nowrap;margin-left:0}
+.pmeta .psmall{writing-mode:horizontal-tb;overflow-wrap:anywhere}
+.prow{flex-wrap:wrap}.prow .grow{flex:1 1 140px;min-width:0;writing-mode:horizontal-tb;overflow-wrap:anywhere}
+.seats{grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.birds .bgrp,.birds .bcard{min-width:0}
+.bgrp .bn,.bgrp .th{white-space:nowrap}
+@media(min-width:641px) and (max-width:900px) and (orientation:portrait){
+ .sidecard{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+}
+@media(max-width:900px) and (orientation:portrait){
+ .table{grid-template-columns:minmax(0,1fr)}
+ .sidecard{width:100%}
+}
+@media(max-width:640px){
+ .prow2{padding:11px}
+ .avatar{width:38px;height:38px;font-size:17px}
+ .prowtop .pmeta{flex:1 1 130px}
+ .pillblack{font-size:13px;padding:5px 9px}
+ .pmeta .psmall{font-size:12px}
+ .statusbar{flex-wrap:wrap}
+ .statustext{flex:1 1 180px}
+}
 </style></head><body><div class="wrap" id="app"></div>
 <script>
 "use strict";
@@ -1225,11 +1254,11 @@ function playerRowHTML(v,p,idx){
   (p.isBot?"・機器人":p.connected?"":"・斷線託管")+"・鳥卡 "+p.birds.length+" 張";
  return '<div class="prow2'+(isTurn?" turn":"")+(p.alive?"":" out")+'">'+
  '<div class="prowtop"><span class="avatar" style="background:'+AVATAR_COLORS[idx%AVATAR_COLORS.length]+'">'+esc(first)+'</span>'+
- '<span class="pillblack">鳥 ×'+totalBirds(p)+'<i>|</i>手牌 '+p.handCount+'</span></div>'+
- '<div class="pmeta"><b'+(p.seatId===v.mySeatId?' class="myname"':"")+'>'+esc(p.name)+'</b>'+
+ '<div class="pmeta"><span class="pnameline"><b'+(p.seatId===v.mySeatId?' class="myname"':"")+'>'+esc(p.name)+'</b>'+
  (p.seatId===v.mySeatId?'<span class="badge gold">你</span>':"")+
- (p.seatId===v.hostSeatId?'<span class="badge">房主</span>':"")+
+ (p.seatId===v.hostSeatId?'<span class="badge">房主</span>':"")+'</span>'+
  '<span class="psmall">'+status+'</span></div>'+
+ '<span class="pillblack">鳥 ×'+totalBirds(p)+'<i>|</i>手牌 '+p.handCount+'</span></div>'+
  (p.handCount?'<div class="cardbacks">'+
   Array(Math.min(p.handCount,10)+1).join('<span class="cbk"></span>')+
   '<span class="cbn">手牌 '+p.handCount+' 張</span></div>':"")+
