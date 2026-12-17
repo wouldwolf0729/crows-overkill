@@ -422,9 +422,9 @@ var BIRD_COUNTS={chicken:6,uguisu:5,bat:6,owl:4};
 var CROW_CARDS=[[1,5],[2,4],[3,3]];
 var BOT_NAMES=["歌姬","詩人","三味線師","夜更鳥","月見客"];
 var DIFFS=[["easy","簡單"],["medium","中等"],["hard","困難"],["expert","專家"]];
-var SPEEDS=[["xslow","超慢（思考3倍）"],["slow","慢（思考2倍）"],["medium","中（思考1倍）"],["fast","快（思考0.5倍）"]];
+var SPEEDS=[["xslow","超慢"],["slow","慢"],["medium","中"],["fast","快"]];
 function speedOf(v){return SPEEDS.some(function(x){return x[0]===v;})?v:"medium";}
-function speedLabel(v){var f=SPEEDS.filter(function(x){return x[0]===v;})[0];return f?f[1]:"中（思考1倍）";}
+function speedLabel(v){var f=SPEEDS.filter(function(x){return x[0]===v;})[0];return f?f[1]:"中";}
 function diffOf(d){return DIFFS.some(function(x){return x[0]===d;})?d:"medium";}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
@@ -1025,7 +1025,7 @@ var cur=host.players[host.turnIdx];
 if(!cur||!cur.alive||!botLike(cur))return;
 var token=++botToken;
 if(botTimer)clearTimeout(botTimer);
-var base={xslow:2250,slow:1500,medium:750,fast:375}[speedOf(host.settings.botSpeed)];
+var base={xslow:4500,slow:3000,medium:1500,fast:750}[speedOf(host.settings.botSpeed)];
 botTimer=setTimeout(function(){botStep(token);},base);}
 function botStep(token){
 var G=host;if(!G||G.phase!=="play"||G.pending||token!==botToken)return;
