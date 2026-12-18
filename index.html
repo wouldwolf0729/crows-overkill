@@ -2130,4 +2130,56 @@ try{var _q=new URLSearchParams(location.search);
  if(_rm)client.home.code=_rm.trim().toUpperCase().slice(0,4);}catch(e){}
 render();
 </script>
+<style>
+.full-rules-bottom{box-sizing:border-box;width:100%;max-width:100%;clear:both;margin:16px auto 24px;padding:0 14px 14px;background:#fff;color:#111;border:2px solid #111;border-radius:12px;overflow-wrap:anywhere;word-break:break-word}
+.full-rules-bottom summary{cursor:pointer;font-weight:700;font-size:1.05rem;padding:14px 2px;color:#111;background:#fff}
+.full-rules-bottom h3{margin:14px 0 6px;color:inherit}
+.full-rules-bottom p,.full-rules-bottom li{line-height:1.7;color:inherit}
+.full-rules-bottom ul{margin:6px 0;padding-left:1.4em}
+.full-rules-bottom table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse;margin:8px 0}
+.full-rules-bottom th,.full-rules-bottom td{border:1px solid currentColor;padding:6px 8px;text-align:left;vertical-align:top}
+html[data-theme="dark"] .full-rules-bottom{background:#000;color:#fff;border-color:#fff}
+html[data-theme="dark"] .full-rules-bottom summary{background:#000;color:#fff}
+@media(max-width:640px){.full-rules-bottom{margin:12px auto 18px;padding:0 10px 12px;border-radius:8px}}
+</style>
+<details class="full-rules-bottom"><summary>完整規則（點開／收合）</summary>
+<h3>三千世界鴉殺盡（2～4 人）</h3>
+<p>玩家是想多留一刻的詩人，用三味線道具移除或移走面前的鳥，別讓牠們在當前時辰啼叫。最後未被淘汰的人獲勝。</p>
+<h3>設置</h3><ul>
+<li>時辰依丑→寅→卯→辰，丑時開始。每人發 2 張三味線（手牌隱藏）、翻 3 張鳥卡面朝上放在面前。</li>
+<li>剩下的鳥卡分成兩疊，各洗入 1 張鐘後疊成鳥牌堆。烏鴉卡一張可有 1～3 隻烏鴉，其餘鳥每張 1 隻；啼叫以面前隻數加總判定。</li></ul>
+<h3>回合流程（順時針）</h3><ul>
+<li>① 抽 2 張三味線，並從鳥牌堆翻 3 張鳥卡放到自己面前；翻到鐘，時辰前進一階並繼續補翻（已是辰時則不再前進）。</li>
+<li>② 打出任意數量三味線道具，也可以打出但不使用效果（等於棄牌）。</li>
+<li>③ <b>自己回合結束時才判定淘汰</b>：檢查自己面前任一鳥種隻數是否達到（≥）當前時辰啼叫門檻，達到就強制歸宅出局，將所有三味線卡和面前的鳥卡放回對應棄牌堆並退出，由下一位玩家開始回合。只剩一人時該玩家獲勝。</li></ul>
+<p><b>判定時機（重要）：</b>翻到鐘、時辰前進的當下不立即淘汰任何人；即使門檻降低後面前鳥數已達標，也要等輪到自己、自己回合結束檢查時才判定。別人回合結束時，也只檢查他自己面前。</p>
+<h3>時辰啼叫門檻</h3>
+<table><tr><th>時辰</th><th>烏鴉</th><th>公雞</th><th>黃鶯</th><th>梟</th><th>蝙蝠</th></tr>
+<tr><td>丑時</td><td>8 隻</td><td>—</td><td>—</td><td>1 隻</td><td>永不啼叫</td></tr>
+<tr><td>寅時</td><td>5 隻</td><td>—</td><td>—</td><td>1 隻</td><td>永不啼叫</td></tr>
+<tr><td>卯時</td><td>3 隻</td><td>2 隻</td><td>—</td><td>1 隻</td><td>永不啼叫</td></tr>
+<tr><td>辰時</td><td>3 隻</td><td>1 隻</td><td>1 隻</td><td>1 隻</td><td>永不啼叫</td></tr></table>
+<p>即門檻為：丑 8 烏鴉、寅 5 烏鴉、卯 3 烏鴉或 2 公雞、辰 3 烏鴉／1 公雞／1 黃鶯；梟任何時辰 1 隻即啼叫，蝙蝠永不啼叫。</p>
+<h3>蝙蝠嘲諷</h3>
+<p>指定鳥類的效果須優先指定蝙蝠：面前有蝙蝠時，石礫／水槍正好 2 隻的組合須包含蝙蝠，投網／撥只能先選蝙蝠，稻草人只能先移蝙蝠卡；陷阱網翻到的不是蝙蝠時依嘲諷先撲殺蝙蝠全部（介紹圖未明說，網頁版假設）；只有吹箭明言無視嘲諷，可任意移除 1 隻。</p>
+<h3>三味線牌一覽（共 30 張、14 種）</h3>
+<table><tr><th>牌名・張數</th><th>效果</th></tr>
+<tr><td><b>石礫</b> ×2</td><td>砸死面前 2 隻鳥（不足 2 隻時砸死全部；有蝙蝠須包含蝙蝠）</td></tr>
+<tr><td><b>吹箭</b> ×2</td><td>撲殺任意一隻鳥，可以無視蝙蝠嘲諷</td></tr>
+<tr><td><b>水槍</b> ×3</td><td>驅趕面前 2 隻鳥到另外一位玩家前（不足 2 隻時移全部；有蝙蝠須包含蝙蝠）</td></tr>
+<tr><td><b>稻草人</b> ×3</td><td>移動 1 張鳥卡到別的玩家面前（任一張，有些卡最多三隻；有蝙蝠只能先移蝙蝠卡）</td></tr>
+<tr><td><b>投網</b> ×2</td><td>指定面前任一種鳥死光光（有蝙蝠先選蝙蝠）</td></tr>
+<tr><td><b>陷阱網</b> ×3</td><td>翻開鳥卡頂部 1 張，撲殺自己面前所有該種類的鳥（翻到鐘推進時辰、不撲殺；有蝙蝠且翻到的不是蝙蝠時，依嘲諷先撲殺蝙蝠全部）</td></tr>
+<tr><td><b>拉門</b> ×3</td><td>反應牌：別人對你使用負面道具時取消效果（吹口哨被取消時，抽出的鳥改放使用者面前；夜鶯免疫）</td></tr>
+<tr><td><b>鏡子</b> ×2</td><td>主動：複製棄牌堆頂三味線效果（頂牌是拉門／鏡子時不能複製）；反應：轉移負面效果，反彈給使用者本人（夜鶯免疫）</td></tr>
+<tr><td><b>唱歌</b> ×2</td><td>再抽 2 張三味線</td></tr>
+<tr><td><b>剪刀</b> ×2</td><td>隨機拿走別的玩家一張手牌</td></tr>
+<tr><td><b>撥</b> ×2</td><td>選 1 人，把他面前選定 1 種鳥的全部移到自己面前（對方有蝙蝠先選蝙蝠；介紹圖未列，保留影片版）</td></tr>
+<tr><td><b>換房間</b> ×1</td><td>將你面前所有鳥卡與目標玩家所有鳥卡交換</td></tr>
+<tr><td><b>吹口哨</b> ×1</td><td>召喚 2 張鳥卡送到別的玩家面前</td></tr>
+<tr><td><b>夜鶯</b> ×2</td><td>洗混全場鳥卡重發，每人發回與原來相同張數；不受拉門／鏡子影響</td></tr></table>
+<h3>反應（拉門／鏡子）</h3>
+<p>別人對你使用負面道具（水槍、稻草人、剪刀、撥、換房間、吹口哨，含鏡子複製出的負面效果）時，若你持有拉門或鏡子，可在 15 秒內反應，逾時視為不反應、效果照常結算。拉門取消該效果；鏡子把負面效果反彈給對你使用的人本人。夜鶯不受拉門／鏡子影響。</p>
+<p><b>網頁版假設（來源未明說處）：</b>支援 2～4 人；牌堆抽完將棄牌堆洗回；鳥卡組成依網頁版設計（烏鴉卡 12 張：1 隻×5、2 隻×4、3 隻×3；公雞 6、黃鶯 5、蝙蝠 6、梟 4、鐘 2）。石礫／水槍面前不足 2 隻時處理全部；陷阱網翻到鐘推進時辰且不撲殺、翻開的鳥卡棄掉。</p>
+</details>
 </body></html>
