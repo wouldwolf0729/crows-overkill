@@ -390,76 +390,81 @@ html{scroll-padding-top:148px}
  html{scroll-padding-top:204px}
  .table,.sidecard,.prow2,.handcard,.picker,.card,h2,h3{scroll-margin-top:204px}
 }
-/* ===== 手機直式＝縮小版電腦牌桌：左窄玩家列／中央鳥牌／右行動欄並排，底部手牌；電腦版不變 ===== */
+/* ===== 手機直式＝BGA 式牌桌：頂部薄玩家列／薄提示／中央鳥牌滿版／底部手牌＋行動小藥丸；無左欄，電腦版不變 ===== */
 @media(max-width:900px) and (orientation:portrait){
  .wrap{padding:4px 6px 44px}
  .cornerBtns{padding:5px 0;margin-bottom:4px}
  .cbtn{min-height:28px;padding:3px 9px;font-size:12px}
- /* 頂部精簡狀態列 */
- .statusbar{top:40px;gap:6px;padding:7px 8px;margin-bottom:7px;border-radius:12px;flex-wrap:nowrap}
- .phasebox{padding:3px 7px;border-radius:9px}
+ /* 薄狀態列＋薄提示 */
+ .statusbar{top:38px;gap:6px;padding:6px 8px;margin-bottom:6px;border-radius:11px;flex-wrap:nowrap}
+ .phasebox{padding:2px 7px;border-radius:8px}
  .phasebox small{font-size:9px;letter-spacing:.18em}
- .phasebox b{font-size:16px}
+ .phasebox b{font-size:15px}
  .statustext{flex:1 1 auto;min-width:0;line-height:1.35}
- .statustext .pt{font-size:14px;margin-right:5px;white-space:nowrap}
- .statustext .st{font-size:12px}
+ .statustext .pt{font-size:13.5px;margin-right:5px;white-space:nowrap}
+ .statustext .st{font-size:11.5px}
  .statustext .sub2{font-size:10px;margin-top:1px}
- .lastaction{gap:6px;padding:6px 8px;margin-bottom:7px;border-radius:11px;line-height:1.4}
+ .lastaction{gap:6px;padding:5px 8px;margin-bottom:6px;border-radius:10px;line-height:1.4}
  .lastaction .la-label{font-size:10.5px;padding:2px 7px;letter-spacing:0}
- .lastaction .la-text{font-size:12px;min-width:0}
- /* 三欄牌桌 */
- .table{grid-template-columns:minmax(0,31%) minmax(0,40%) minmax(0,29%);gap:6px;margin-bottom:8px}
- .table>*{min-width:0}
- /* 左：窄玩家列，精簡卡、名字橫排 */
- .sidecard{display:block;width:auto;padding:7px 6px;border-radius:12px}
- .sidecard h2,.boardcard h2{font-size:12.5px;margin:0 0 6px;letter-spacing:.06em}
- .prow2{padding:6px;margin-bottom:6px;border-radius:10px}
- .prowtop{gap:5px}
- .avatar{width:28px;height:28px;font-size:13px;border-width:1px}
- .prowtop .pmeta{flex:1 1 52px;min-width:0}
- .pnameline{gap:3px}
- .pnameline b{font-size:13px;word-break:keep-all;overflow-wrap:anywhere}
+ .lastaction .la-text{font-size:11.5px;min-width:0}
+ .bar{top:38px;padding:8px 10px}
+ /* 牌桌改直向堆疊：玩家薄列 → 中央 → 行動藥丸（緊貼下方手牌） */
+ .table{display:flex;flex-direction:column;gap:7px;margin-bottom:8px}
+ .table>*{min-width:0;width:100%}
+ /* 頂部薄玩家列：一人一條，名字橫排，鳥群小圖示靠右 */
+ .sidecard{display:block;width:100%;padding:6px;border-radius:12px}
+ .sidecard h2{display:none}
+ .prow2{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;padding:5px 7px;margin-bottom:5px;border-radius:9px}
+ .prow2:last-child{margin-bottom:0}
+ .prowtop{display:flex;align-items:center;gap:6px;flex:0 1 auto;min-width:0;flex-wrap:nowrap}
+ .avatar{width:26px;height:26px;font-size:12.5px;border-width:1px}
+ .prowtop .pmeta{flex:0 1 auto;min-width:0;margin-top:0;display:flex;align-items:baseline;gap:5px;flex-wrap:wrap}
+ .pnameline{gap:3px;flex-wrap:nowrap}
+ .pnameline b{font-size:13px;word-break:keep-all;overflow-wrap:anywhere;white-space:nowrap}
  .pnameline .badge{font-size:9.5px;padding:0 5px}
- .pmeta .psmall{font-size:10px;line-height:1.35}
- .prowtop .pillblack{flex:1 1 100%;margin-left:0;text-align:center;font-size:11px;padding:3px 4px;white-space:nowrap}
+ .pmeta .psmall{display:inline;font-size:10px;line-height:1.3;white-space:nowrap}
+ .prowtop .pillblack{flex:none;margin-left:2px;text-align:center;font-size:11px;padding:3px 8px;white-space:nowrap}
  .cardbacks{display:none}
- .prow2 .birds{gap:3px;margin-top:5px;min-height:0}
+ .prow2>div:has(>.badge.warn){flex:1 1 100%;order:5;margin-top:0!important}
+ .prow2 .badge.warn{font-size:9.5px;padding:1px 6px;white-space:normal;line-height:1.35;margin-left:0}
+ .prow2 .birds{flex:1 1 auto;justify-content:flex-end;gap:3px;margin-top:0;min-height:0}
  .prow2 .birds~.birds{display:none}
  .prow2 .bgrp{padding:2px 5px 2px 2px;gap:3px;border-radius:8px;min-height:0}
- .prow2 .bgrp .bic{width:21px;height:21px;font-size:11px;border-width:1px}
- .bgrp .bn{font-size:10.5px}
- .bgrp .bc{font-size:12.5px}
+ .prow2 .bgrp .bic{width:20px;height:20px;font-size:10.5px;border-width:1px}
+ .bgrp .bn{font-size:10px}
+ .bgrp .bc{font-size:12px}
  .bgrp .th,.bgrp br{display:none}
- .prow2 .badge.warn{font-size:9.5px;padding:1px 6px;white-space:normal;line-height:1.35}
  .prow2 .note{font-size:10.5px}
- /* 中：訊息＋時辰/牌堆 */
- .bubble{font-size:12px;line-height:1.45;padding:7px 9px;margin-bottom:7px;border-radius:13px}
+ /* 中央：薄訊息＋時辰／牌堆滿版 */
+ .bubble{font-size:12px;line-height:1.45;padding:6px 10px;margin-bottom:7px;border-radius:11px}
  .pending{font-size:11.5px;line-height:1.5;padding:8px;margin-bottom:7px;border-radius:11px}
- .boardcard{padding:8px 7px;border-radius:12px}
- .timebox{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}
+ .boardcard{padding:8px;border-radius:12px}
+ .boardcard h2{font-size:12.5px;margin:0 0 6px;letter-spacing:.06em}
+ .timebox{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
  .tcell{min-width:0;padding:6px 3px;border-radius:9px}
  .tcell .tk{font-size:15px;letter-spacing:.08em}
- .tcell .td{font-size:9.5px;line-height:1.4;margin-top:2px}
+ .tcell .td{font-size:9px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
  .boardcard .note{font-size:10px;line-height:1.5;margin:7px 0}
- .boardcard .copybtn{font-size:10.5px;padding:4px 7px;min-height:28px;white-space:normal;line-height:1.35}
+ .boardcard .copybtn{width:100%;font-size:11px;padding:5px 7px;min-height:32px;white-space:normal;line-height:1.35}
  .bigwin{padding:14px 6px}.bigwin .w{font-size:20px}
- /* 右：行動欄 */
- .pillbtn{gap:6px;padding:8px 7px;margin-bottom:7px;min-height:50px;border-radius:16px;border-width:1.5px}
- .pillbtn .pic{width:25px;height:25px;font-size:12.5px;border-radius:8px}
- .pillbtn .ptt{font-size:12.5px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
+ /* 底部行動小藥丸：橫排並列，緊貼手牌上方 */
+ .table>div:last-child{display:flex;flex-wrap:wrap;gap:6px}
+ .pillbtn{flex:1 1 44%;gap:6px;padding:7px 10px;margin-bottom:0;min-height:46px;border-radius:999px;border-width:1.5px}
+ .pillbtn .pic{width:24px;height:24px;font-size:12px;border-radius:8px}
+ .pillbtn .ptt{font-size:13px;line-height:1.3;min-width:0;overflow-wrap:anywhere}
  .pillbtn .pdd{font-size:10px;line-height:1.35}
- .table .copybtn{font-size:10.5px;padding:4px 5px;min-height:30px;white-space:normal;line-height:1.3}
- /* 底部手牌：一排三張小卡 */
- .handcard{padding:10px 8px}
- .handcard h2{font-size:15px;margin-bottom:6px}
- .handcard .note{font-size:11.5px}
+ .table>div:last-child .copybtn{flex:1 1 44%;width:auto!important;margin:0!important;font-size:11px;padding:5px 6px;min-height:36px;white-space:normal;line-height:1.3}
+ /* 底部手牌：一排四張小卡 */
+ .handcard{padding:9px 8px}
+ .handcard h2{font-size:14px;margin-bottom:5px}
+ .handcard .note{font-size:11px;margin-bottom:7px!important}
  .hand{gap:6px}
- .handcard .hand .icard{width:calc(33.333% - 4px);min-height:132px;padding:8px 7px;border-radius:11px;gap:4px}
- .icard .ik{font-size:9.5px;letter-spacing:.08em}
- .icard .inm{font-size:16px;letter-spacing:.04em}
- .icard .ief{font-size:11px;line-height:1.45}
- .icard .iuse{font-size:10px}
- /* 選牌器維持左選鳥／右選人兩欄 */
+ .handcard .hand .icard{width:calc(25% - 4.5px);height:150px;min-height:0;padding:7px 6px;border-radius:10px;gap:4px;overflow:hidden}
+ .icard .ik{font-size:9px;letter-spacing:.06em}
+ .icard .inm{font-size:15px;letter-spacing:.03em}
+ .icard .ief{font-size:10.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+ .icard .iuse{font-size:9.5px}
+ /* 選牌器維持左選鳥／右選人兩欄（滿版寬度較好按） */
  .picker{padding:10px 8px;margin-top:10px}
  .picker h3{font-size:15px}
  .pickgrid{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:8px}
@@ -471,20 +476,27 @@ html{scroll-padding-top:148px}
  .pickrow .pname{font-size:12.5px}
  .pickrow .pnote{font-size:10px}
  .stepper{gap:3px}
- .stepbtn{width:29px;height:34px;font-size:17px;border-radius:8px}
+ .stepbtn{width:32px;height:36px;font-size:17px;border-radius:8px}
  .stepnum{min-width:18px;font-size:16px}
  .stepmax{font-size:10.5px;min-width:21px}
- .targetbtn{gap:5px;padding:8px 7px;font-size:12.5px;border-radius:10px;min-height:40px}
+ .targetbtn{gap:5px;padding:8px 7px;font-size:12.5px;border-radius:10px;min-height:42px}
  .targetbtn .tnote{font-size:10px}
  .picksummary{font-size:13.5px}
  .pickwarn,.pickhint{font-size:11.5px}
  .pickactions .btn{padding:9px 10px;font-size:13.5px}
  .pickactions .btn.primary{min-width:0;flex:1 1 100%}
- /* 筆記／紀錄／聊天在牌桌下方，照常整欄 */
- .card{padding:12px 10px;margin-bottom:9px}
- .log{font-size:12px;max-height:170px}
- html{scroll-padding-top:150px}
- .table,.sidecard,.prow2,.handcard,.picker,.card,h2,h3{scroll-margin-top:150px}
+ /* 筆記／紀錄／聊天／規則在牌桌下方，照常整欄 */
+ .card{padding:11px 10px;margin-bottom:9px}
+ .log{font-size:12px;max-height:160px}
+ .chatlist{max-height:200px}
+ html{scroll-padding-top:122px}
+ .table,.sidecard,.prow2,.handcard,.picker,.card,h2,h3{scroll-margin-top:122px}
+}
+/* 平板直式同為 BGA 式，手牌一排五張 */
+@media(min-width:641px) and (max-width:900px) and (orientation:portrait){
+ .sidecard{display:block}
+ .handcard .hand .icard{width:calc(20% - 4.8px);height:158px}
+ .tcell .td{font-size:10.5px}
 }
 </style></head><body><div class="wrap" id="app"></div>
 <script>
